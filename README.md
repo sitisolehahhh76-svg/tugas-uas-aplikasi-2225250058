@@ -62,6 +62,10 @@ python -m backend.app
 pytest
 ```
 
+### Versi online
+- **GitHub Pages** (publik): https://sitisolehahhh76-svg.github.io/tugas-uas-aplikasi-2225250058/ — Python berjalan di browser, data tersimpan per perangkat
+- Pilihan lain (PythonAnywhere, Vercel) dan cara menyalakannya: [docs/HOSTING.md](docs/HOSTING.md)
+
 ### Cara pakai
 | Siapa | Caranya |
 |---|---|

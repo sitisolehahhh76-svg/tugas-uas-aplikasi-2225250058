@@ -1,7 +1,12 @@
 // Pembungkus fetch + antrean log belajar (tetap tersimpan saat offline).
+// Mode STATIS (GitHub Pages): permintaan diteruskan ke Flask yang berjalan di browser.
+import { STATIS } from './config.js';
+import { mintaLokal } from './python-lokal.js';
 import { gabungProgres, simpanProgresLokal, state } from './state.js';
 
-export async function api(path, { method = 'GET', body } = {}) {
+/** Permintaan mentah → {status, teks}. */
+export async function apiTeks(path, { method = 'GET', body } = {}) {
+  if (STATIS) return mintaLokal(method, '/api' + path, body);
   let r;
   try {
     r = await fetch('/api' + path, {
@@ -12,9 +17,14 @@ export async function api(path, { method = 'GET', body } = {}) {
   } catch {
     throw new Error('Tidak terhubung ke server. Periksa internet atau Wi-Fi kamu.');
   }
+  return { status: r.status, teks: await r.text() };
+}
+
+export async function api(path, opsi = {}) {
+  const { teks } = await apiTeks(path, opsi);
   let j;
   try {
-    j = await r.json();
+    j = JSON.parse(teks);
   } catch {
     throw new Error('Server sedang bermasalah. Coba lagi sebentar.');
   }
@@ -57,7 +67,7 @@ export function catat(entri) {
 
 export async function kirimLog() {
   const a = bacaAntre();
-  if (!a.length || !state.kode || !navigator.onLine) return;
+  if (!a.length || !state.kode || (!STATIS && !navigator.onLine)) return;
   try {
     await post('/log', { kode: state.kode, entri: a });
     // hapus hanya yang sudah terkirim (entri baru mungkin masuk saat menunggu)
@@ -68,7 +78,7 @@ export async function kirimLog() {
 window.addEventListener('online', kirimLog);
 window.addEventListener('pagehide', () => {
   const a = bacaAntre();
-  if (!a.length || !state.kode) return;
+  if (STATIS || !a.length || !state.kode) return; // mode statis: antrean dikirim saat dibuka lagi
   const ok = navigator.sendBeacon?.('/api/log', new Blob([JSON.stringify({ kode: state.kode, entri: a })], { type: 'application/json' }));
   if (ok) tulisAntre([]);
 });

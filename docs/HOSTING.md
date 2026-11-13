@@ -1,4 +1,46 @@
-# Hosting di PythonAnywhere (gratis, database permanen)
+# Hosting
+
+| Pilihan | Alamat | Database | Cocok untuk |
+|---|---|---|---|
+| **GitHub Pages** | `https://sitisolehahhh76-svg.github.io/tugas-uas-aplikasi-2225250058/` | Di browser tiap perangkat (permanen per perangkat) | Siswa belajar mandiri, dibagikan ke publik |
+| PythonAnywhere | `https://<username>.pythonanywhere.com` | Satu database di server | Uji coba penelitian (data semua siswa terkumpul) |
+| Vercel | `https://tugas-uas-aplikasi-2225250058.vercel.app` | Tidak permanen | Demo saja |
+
+---
+
+# A. GitHub Pages (gratis, tanpa server)
+
+GitHub Pages hanya menyajikan file statis, jadi backend Python **dijalankan di dalam browser**
+memakai Pyodide (Python versi WebAssembly). Kode Python yang dipakai sama persis dengan di server.
+
+## Menyalakan (sekali saja)
+1. Pastikan `git push` dari laptop berhasil.
+2. Di GitHub, buka repository → **Settings** → **Pages**.
+3. Bagian **Build and deployment** → **Source**: pilih **GitHub Actions**.
+4. Buka tab **Actions** dan tunggu workflow **GitHub Pages** berwarna hijau (±2 menit).
+   Jika workflow belum berjalan, klik **GitHub Pages** → **Run workflow**.
+5. Buka `https://sitisolehahhh76-svg.github.io/tugas-uas-aplikasi-2225250058/`
+
+Setiap `git push` berikutnya otomatis menjalankan tes lalu memperbarui situs.
+
+## Perlu diketahui
+- **Pertama kali dibuka ±20–40 detik**, karena browser mengunduh mesin Python (±10 MB).
+  Kunjungan berikutnya ±10 detik karena sudah tersimpan di cache.
+  Sarankan siswa membuka situs sekali saat memakai Wi-Fi.
+- Progres dan log tersimpan **di browser perangkat masing-masing**: tidak hilang saat refresh,
+  tetapi hilang jika data browser dihapus atau siswa berganti HP.
+- Panel peneliti (`#/peneliti`, PIN `1234`) hanya menampilkan data dari perangkat yang sedang dipakai.
+  Untuk mengumpulkan data semua siswa di satu tempat, gunakan PythonAnywhere (bagian B).
+
+Cara kerja: [deploy/build_pages.py](../deploy/build_pages.py) menyalin `frontend/` + kode Python
+`backend/` ke `_site/` dan mengubah `js/config.js` menjadi `STATIS = true`. Di browser,
+[frontend/js/python-lokal.js](../frontend/js/python-lokal.js) memuat Pyodide, memasang Flask,
+lalu meneruskan setiap panggilan `/api/...` ke aplikasi Flask yang berjalan di browser.
+Database SQLite disimpan di IndexedDB.
+
+---
+
+# B. PythonAnywhere (gratis, database permanen)
 
 Hasil akhir: aplikasi bisa dibuka siapa saja di
 `https://<username>.pythonanywhere.com`, dan progres serta log siswa **tersimpan permanen**

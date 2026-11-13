@@ -42,15 +42,23 @@ backend/
     soal_latihan.json # kartu aturan + level dasar/sedang/lanjutan
     misi_literasi.json# 4 soal kisi-kisi: tahap → bagian (skor bagian dijumlah = skor tahap)
   tests/
-frontend/
+frontend/                 # semua path RELATIF (GitHub Pages berjalan di subfolder)
   index.html  css/style.css  manifest.webmanifest  sw.js  icon.svg
   js/
-    main.js (router hash)  api.js (fetch + antrean log)  state.js (kunci zona)  teks.js
+    main.js (router hash)  api.js (fetch + antrean log)  state.js (kunci zona, cadangan progres)  teks.js
+    config.js (STATIS=false; build Pages menimpa jadi true)
+    python-lokal.js (mode Pages: Pyodide menjalankan backend Flask yang sama di browser)
     ui/    dom.js  ekspresi.js  angka.js  umpan.js (umpan balik, petunjuk, ringkasan)
     game/  contoh.js (worked example)  langkah.js (pengerjaan mandiri)  latihan.js  misi.js
            aturan.js  pemanasan.js  peta.js (peta & rapor)  peneliti.js
-docs/
+deploy/                   # build_pages.py (situs statis), pythonanywhere_wsgi.py
+.github/workflows/pages.yml   # tes + terbitkan ke GitHub Pages saat push ke main
+app.py                    # titik masuk Vercel
+docs/                     # HOSTING.md: GitHub Pages / PythonAnywhere / Vercel
 ```
+
+Kode backend harus tetap bisa berjalan di Pyodide: hanya pustaka murni-Python (Flask dan stdlib).
+Jangan menambah dependensi yang butuh ekstensi C tanpa memeriksa ketersediaannya di Pyodide.
 
 Menambah soal: edit JSON lalu jalankan `pytest` — `test_bank_soal_sehat` menolak soal yang tidak bulat, kunci di luar pilihan, atau skor bagian yang tidak cocok dengan rubrik.
 

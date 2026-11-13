@@ -1,5 +1,7 @@
 // Router hash sederhana + layar masuk.
 import { get, kirimLog, post } from './api.js';
+import { STATIS } from './config.js';
+import { muatPython } from './python-lokal.js';
 import { h, kosongkan } from './ui/dom.js';
 import { gabungProgres, kodeTersimpan, muatProgresLokal, simpanKode, simpanProgresLokal, state } from './state.js';
 import { layarAturan } from './game/aturan.js';
@@ -123,8 +125,24 @@ async function tampilkan() {
 }
 
 window.addEventListener('hashchange', tampilkan);
-tampilkan();
+
+function mulaiStatis() {
+  const status = h('p', { class: 'memuat', role: 'status' }, 'Menyiapkan…');
+  kosongkan(app, h('div', { class: 'layar' },
+    h('h1', { style: 'margin-top:24px' }, 'HitungRuntut'),
+    status,
+    h('p', { class: 'keterangan', style: 'text-align:center' },
+      'Pertama kali dibuka perlu ±10–30 detik untuk mengunduh mesin Python. Setelah itu jauh lebih cepat.')));
+  muatPython((t) => { status.textContent = t; }).then(tampilkan, (e) => {
+    kosongkan(app, h('div', { class: 'layar' },
+      h('p', { class: 'galat' }, e.message),
+      h('button', { type: 'button', class: 'btn btn-utama', onclick: mulaiStatis }, 'Coba lagi')));
+  });
+}
+
+if (STATIS) mulaiStatis();
+else tampilkan();
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
