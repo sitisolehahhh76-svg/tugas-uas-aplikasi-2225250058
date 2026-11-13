@@ -1,0 +1,20 @@
+# Netlify: situs statis, backend Python berjalan di browser (Pyodide).
+# Cara simpel tanpa Git: jalankan `python deploy/build_pages.py _site`,
+# lalu seret folder _site ke https://app.netlify.com/drop
+[build]
+  command = "python3 deploy/build_pages.py _site"
+  publish = "_site"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
+
+# service worker & config selalu diperiksa ulang agar pembaruan langsung terlihat
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/config.js"
+  [headers.values]
+    Cache-Control = "no-cache"
