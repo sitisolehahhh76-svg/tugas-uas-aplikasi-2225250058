@@ -1,10 +1,10 @@
 // Latihan berjenjang (DS02): Contoh → Pilih langkah pertama → Lengkapi → Mandiri,
 // lalu Soal Sejenis (GL05) dan Cek Ulang (GL02).
-import { catat, get, post } from '../api.js';
+import { catat, get, kirimProgres, post } from '../api.js';
 import { bintang, h, kosongkan } from '../ui/dom.js';
 import { renderEkspresi, teksDari } from '../ui/ekspresi.js';
 import { UmpanBalik } from '../ui/umpan.js';
-import { level as cariLevel, soalTerbuka, state, zonaTerbuka } from '../state.js';
+import { catatProgres, level as cariLevel, soalTerbuka, state, zonaTerbuka } from '../state.js';
 import { ALASAN_PILIH, MODE_LABEL, PESAN_KUNCI } from '../teks.js';
 import { ContohLangkah } from './contoh.js';
 import { SolverLangkah } from './langkah.js';
@@ -143,11 +143,11 @@ async function tampilHasil(root, { lv, soal, i }, hasil) {
   kosongkan(root, h('h1', {}, 'Soal selesai!'), badan);
   let b = 1;
   try {
-    const r = await post('/progres', { kode: state.kode, item: soal.id, kesalahan: hasil.kesalahan, petunjuk_maks: hasil.petunjukMaks });
+    const r = await kirimProgres({ item: soal.id, kesalahan: hasil.kesalahan, petunjuk_maks: hasil.petunjukMaks });
     b = r.bintang;
-    state.progres = r.progres;
   } catch (e) {
-    badan.append(h('p', { class: 'galat' }, `Hasil belum tersimpan: ${e.message}`));
+    catatProgres(soal.id, { bintang: 1 }); // offline: soal tetap tercatat selesai di HP
+    badan.append(h('p', { class: 'galat' }, `Hasil belum terkirim ke server: ${e.message}`));
   }
   const pesan = b === 3 ? 'Sempurna — tanpa kesalahan!' : b === 2 ? 'Bagus! Sedikit lagi sempurna.' : 'Kamu berhasil menyelesaikannya. Coba soal sejenis untuk berlatih lagi.';
   const berikut = lv.soal[i + 1];

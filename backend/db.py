@@ -98,6 +98,31 @@ def simpan_progres(siswa_id: int, item: str, bintang: int, skor=None, skor_maks=
     return {"baru_terbaik": lebih_baik}
 
 
+def gabung_progres(siswa_id: int, lokal, item_sah, skor_maks_item) -> None:
+    """Masukkan cadangan progres dari browser (localStorage) ke database.
+
+    Dipakai karena di hosting serverless (Vercel) database tidak permanen.
+    Hanya item yang dikenal dan nilai yang masuk akal yang diterima; yang terbaik disimpan.
+    """
+    if not isinstance(lokal, dict):
+        return
+    for item, p in list(lokal.items())[:100]:
+        if not isinstance(item, str) or not item_sah(item) or not isinstance(p, dict):
+            continue
+        b = p.get("bintang")
+        if not isinstance(b, int) or isinstance(b, bool) or not 0 <= b <= 3:
+            continue
+        maks = skor_maks_item(item)
+        skor = p.get("skor")
+        if maks is None or not isinstance(skor, (int, float)) or isinstance(skor, bool):
+            skor = None
+        else:
+            skor = max(0.0, min(float(skor), maks))
+        rincian = p.get("rincian")
+        rincian = rincian if isinstance(rincian, str) and len(rincian) <= 4000 else None
+        simpan_progres(siswa_id, item, b, skor, maks, rincian)
+
+
 def ambil_progres(siswa_id: int) -> dict:
     rows = koneksi().execute(
         "SELECT item, bintang, skor, skor_maks, rincian FROM progres WHERE siswa_id = ?", (siswa_id,)

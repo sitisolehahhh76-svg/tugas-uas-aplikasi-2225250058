@@ -1,5 +1,5 @@
 // Service worker: aset statis tersedia offline; API selalu ke jaringan.
-const VERSI = 'hitungruntut-v1';
+const VERSI = 'hitungruntut-v2';
 const ASET = [
   '/', '/css/style.css', '/manifest.webmanifest', '/icon.svg',
   '/js/main.js', '/js/api.js', '/js/state.js', '/js/teks.js',

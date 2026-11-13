@@ -36,11 +36,26 @@ def _lencana(sid: int, progres: dict) -> list[dict]:
     return [{"id": i, "nama": n, "syarat": s, "dapat": bool(dpt)} for i, n, s, dpt in daftar]
 
 
+def _item_sah(item: str) -> bool:
+    return item in ("aturan", "pemanasan") or bool(bank.cari_soal(item)) or bool(bank.cari_misi(item))
+
+
+def _skor_maks_item(item: str):
+    m = bank.cari_misi(item)
+    return bank.skor_maks_misi(m) if m else None
+
+
+def _terima_lokal(sid: int, d: dict) -> None:
+    db.gabung_progres(sid, d.get("progres_lokal"), _item_sah, _skor_maks_item)
+
+
 @bp.post("/masuk")
 def masuk():
-    kode, sid = _siswa_dari(body())
+    d = body()
+    kode, sid = _siswa_dari(d)
     if not kode:
         return gagal("Kode siswa hanya boleh huruf, angka, atau tanda minus (maks. 20).")
+    _terima_lokal(sid, d)
     progres = db.ambil_progres(sid)
     return ok({"kode": kode, "progres": progres, "buka_semua": kode.startswith("GURU"),
                "lencana": _lencana(sid, progres)})
@@ -54,6 +69,7 @@ def progres():
     item = d.get("item")
     if not kode or not isinstance(item, str) or not (bank.cari_soal(item) or item in ("aturan", "pemanasan")):
         return gagal("Data progres tidak valid.")
+    _terima_lokal(sid, d)
     kesalahan = d.get("kesalahan", 0) if isinstance(d.get("kesalahan"), int) else 0
     pm = d.get("petunjuk_maks", 0) if isinstance(d.get("petunjuk_maks"), int) else 0
     b = 3 if item in ("aturan", "pemanasan") else bintang_latihan(kesalahan, pm)
@@ -69,6 +85,17 @@ def log():
     if not kode or not isinstance(entri, list):
         return gagal("Data log tidak valid.")
     return ok({"tersimpan": db.tambah_log(sid, entri)})
+
+
+@bp.post("/rapor")
+def rapor_sinkron():
+    """Rapor dengan menyertakan cadangan progres browser (aman untuk hosting serverless)."""
+    d = body()
+    kode, sid = _siswa_dari(d)
+    if not kode:
+        return gagal("Kode siswa tidak valid.")
+    _terima_lokal(sid, d)
+    return rapor(kode)
 
 
 @bp.get("/rapor/<kode>")

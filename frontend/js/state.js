@@ -20,6 +20,42 @@ export function simpanKode(kode) {
   } catch { /* abaikan */ }
 }
 
+// ---------- cadangan progres di browser ----------
+// Hosting serverless (Vercel) tidak menyimpan database permanen, jadi progres
+// juga disimpan di HP siswa dan dikirim ulang ke server saat masuk/menyimpan.
+const kunciProgres = (kode) => 'hr_progres_' + kode;
+
+const lebihBaik = (a, b) => !b || (a.bintang || 0) > (b.bintang || 0)
+  || ((a.bintang || 0) === (b.bintang || 0) && (a.skor || 0) > (b.skor || 0));
+
+/** Gabungkan dua peta progres; untuk tiap item ambil hasil terbaik. */
+export function gabungProgres(a = {}, b = {}) {
+  const hasil = { ...a };
+  for (const [item, p] of Object.entries(b || {})) {
+    if (p && lebihBaik(p, hasil[item])) hasil[item] = p;
+  }
+  return hasil;
+}
+
+export function muatProgresLokal(kode) {
+  try { return JSON.parse(localStorage.getItem(kunciProgres(kode)) || '{}'); } catch { return {}; }
+}
+
+export function simpanProgresLokal() {
+  if (!state.kode) return;
+  const ringkas = {};
+  for (const [item, p] of Object.entries(state.progres)) {
+    ringkas[item] = { bintang: p.bintang, skor: p.skor ?? null, rincian: p.rincian ?? null };
+  }
+  try { localStorage.setItem(kunciProgres(state.kode), JSON.stringify(ringkas)); } catch { /* abaikan */ }
+}
+
+/** Catat satu hasil (yang terbaik dipertahankan) lalu simpan cadangan. */
+export function catatProgres(item, p) {
+  state.progres = gabungProgres(state.progres, { [item]: p });
+  simpanProgresLokal();
+}
+
 export const selesai = (id) => !!state.progres[id];
 export const level = (id) => state.latihan?.find((l) => l.id === id);
 export const levelSelesai = (id) => !!level(id) && level(id).soal.every((s) => selesai(s.id));

@@ -1,5 +1,5 @@
 // Pembungkus fetch + antrean log belajar (tetap tersimpan saat offline).
-import { state } from './state.js';
+import { gabungProgres, simpanProgresLokal, state } from './state.js';
 
 export async function api(path, { method = 'GET', body } = {}) {
   let r;
@@ -24,6 +24,14 @@ export async function api(path, { method = 'GET', body } = {}) {
 
 export const get = (p) => api(p);
 export const post = (p, body) => api(p, { method: 'POST', body });
+
+/** Simpan hasil latihan/aturan/pemanasan; cadangan progres browser ikut dikirim. */
+export async function kirimProgres(body) {
+  const r = await post('/progres', { kode: state.kode, progres_lokal: state.progres, ...body });
+  state.progres = gabungProgres(state.progres, r.progres);
+  simpanProgresLokal();
+  return r;
+}
 
 // ---------- log ----------
 const KUNCI_LOG = 'hr_log_antre';

@@ -1,10 +1,10 @@
 // Pemanasan fakta dasar × dan ÷ (IL05). Tanpa timer.
-import { catat, get, post } from '../api.js';
+import { catat, get, kirimProgres, post } from '../api.js';
 import { h, kosongkan } from '../ui/dom.js';
 import { teksDari } from '../ui/ekspresi.js';
 import { inputAngka } from '../ui/angka.js';
 import { UmpanBalik } from '../ui/umpan.js';
-import { state } from '../state.js';
+import { catatProgres } from '../state.js';
 
 export async function layarPemanasan() {
   const soal = await get('/pemanasan');
@@ -58,9 +58,10 @@ export async function layarPemanasan() {
 
   async function akhir() {
     try {
-      const r = await post('/progres', { kode: state.kode, item: 'pemanasan' });
-      state.progres = r.progres;
-    } catch { /* abaikan */ }
+      await kirimProgres({ item: 'pemanasan' });
+    } catch {
+      catatProgres('pemanasan', { bintang: 3 });
+    }
     kosongkan(root,
       h('h1', {}, 'Pemanasan selesai!'),
       h('p', {}, `Benar pada percobaan pertama: ${benarPertama} dari ${soal.length}.`),

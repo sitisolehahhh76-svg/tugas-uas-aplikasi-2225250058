@@ -1,7 +1,7 @@
 // Router hash sederhana + layar masuk.
 import { get, kirimLog, post } from './api.js';
 import { h, kosongkan } from './ui/dom.js';
-import { kodeTersimpan, simpanKode, state } from './state.js';
+import { gabungProgres, kodeTersimpan, muatProgresLokal, simpanKode, simpanProgresLokal, state } from './state.js';
 import { layarAturan } from './game/aturan.js';
 import { layarLevel, layarSoal } from './game/latihan.js';
 import { layarDaftarMisi, layarMisi } from './game/misi.js';
@@ -25,13 +25,15 @@ const RUTE = {
 };
 
 async function masukDengan(kode) {
-  const d = await post('/masuk', { kode });
+  const lokal = muatProgresLokal(String(kode).trim().toUpperCase());
+  const d = await post('/masuk', { kode, progres_lokal: lokal });
   state.kode = d.kode;
-  state.progres = d.progres;
+  state.progres = gabungProgres(lokal, d.progres);
   state.bukaSemua = d.buka_semua;
   state.lencana = d.lencana;
   state.latihan = await get('/latihan');
   simpanKode(d.kode);
+  simpanProgresLokal();
   kirimLog();
 }
 

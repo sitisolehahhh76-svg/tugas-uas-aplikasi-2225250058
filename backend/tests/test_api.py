@@ -110,6 +110,23 @@ def test_peneliti_perlu_pin(client):
     assert csv.status_code == 200 and "SALAH_FAKTA" in csv.data.decode("utf-8-sig")
 
 
+def test_progres_lokal_dipulihkan(client):
+    """Server 'lupa' (DB baru), browser mengirim cadangan progres → progres kembali."""
+    lokal = {
+        "aturan": {"bintang": 3},
+        "dasar-1": {"bintang": 3},
+        "misi-2": {"bintang": 2, "skor": 99, "rincian": "[]"},  # skor dipotong ke 6
+        "bukan-soal": {"bintang": 3},                           # ditolak
+        "dasar-2": {"bintang": 7},                              # ditolak
+    }
+    d = data(client.post("/api/masuk", json={"kode": "S20", "progres_lokal": lokal}))
+    assert set(d["progres"]) == {"aturan", "dasar-1", "misi-2"}
+    assert d["progres"]["misi-2"]["skor"] == 6
+    r = data(client.post("/api/rapor", json={"kode": "S21", "progres_lokal": {"misi-1": {"bintang": 3, "skor": 6}}}))
+    assert r["misi"][0]["skor"] == 6
+    assert client.post("/api/masuk", json={"kode": "S22", "progres_lokal": "rusak"}).status_code == 200
+
+
 def test_mode_vercel(monkeypatch, tmp_path):
     """Di Vercel: DB di folder temp, panel peneliti tertutup bila PIN belum diatur."""
     monkeypatch.setenv("VERCEL", "1")

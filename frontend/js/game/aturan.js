@@ -1,8 +1,8 @@
 // Kartu aturan urutan operasi: aturan + alasan sederhana (EL05) + contoh bertahap (EL04).
-import { get, post } from '../api.js';
+import { get, kirimProgres } from '../api.js';
 import { h, kosongkan } from '../ui/dom.js';
 import { renderEkspresi } from '../ui/ekspresi.js';
-import { state } from '../state.js';
+import { catatProgres } from '../state.js';
 import { ContohLangkah } from './contoh.js';
 
 export async function layarAturan() {
@@ -17,9 +17,10 @@ export async function layarAturan() {
     const keKartuBerikut = async () => {
       if (!terakhir) { k += 1; render(); window.scrollTo({ top: 0 }); return; }
       try {
-        const r = await post('/progres', { kode: state.kode, item: 'aturan' });
-        state.progres = r.progres;
-      } catch { /* tetap lanjut; akan dicoba lagi lain kali */ }
+        await kirimProgres({ item: 'aturan' });
+      } catch {
+        catatProgres('aturan', { bintang: 3 }); // offline: tetap tercatat di HP
+      }
       location.hash = '#/peta';
     };
 

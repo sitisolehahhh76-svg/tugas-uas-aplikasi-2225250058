@@ -5,7 +5,7 @@ import { angkaSkor, bintang, h, kosongkan, teksKaya } from '../ui/dom.js';
 import { renderEkspresi } from '../ui/ekspresi.js';
 import { inputAngka } from '../ui/angka.js';
 import { Petunjuk, UmpanBalik } from '../ui/umpan.js';
-import { state, zonaTerbuka } from '../state.js';
+import { catatProgres, state, zonaTerbuka } from '../state.js';
 import { PESAN_KUNCI } from '../teks.js';
 import { SolverLangkah } from './langkah.js';
 
@@ -86,7 +86,7 @@ export async function layarMisi(misiId) {
     kosongkan(root, h('p', { class: 'memuat' }, 'Menghitung skor…'));
     try {
       const r = await post(`/misi/${misi.id}/selesai`, { kode: state.kode, hasil: Object.values(hasil) });
-      state.progres[misi.id] = { bintang: r.bintang, skor: r.skor, skor_maks: r.skor_maks };
+      catatProgres(misi.id, { bintang: r.bintang, skor: r.skor, skor_maks: r.skor_maks, rincian: JSON.stringify(r.per_tahap) });
       kosongkan(root,
         h('h1', {}, 'Misi selesai!'),
         h('p', { class: 'keterangan' }, `${misi.judul} · ${misi.indikator_nama}`),

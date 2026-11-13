@@ -1,5 +1,5 @@
 // Peta belajar: zona terbuka bertahap. Rapor & lencana.
-import { get } from '../api.js';
+import { post } from '../api.js';
 import { angkaSkor, bintang, h } from '../ui/dom.js';
 import { bintangLevel, levelSelesai, selesai, state, zonaTerbuka } from '../state.js';
 import { LENCANA_IKON, ZONA } from '../teks.js';
@@ -33,7 +33,7 @@ export async function layarPeta() {
 }
 
 export async function layarRapor() {
-  const r = await get(`/rapor/${encodeURIComponent(state.kode)}`);
+  const r = await post('/rapor', { kode: state.kode, progres_lokal: state.progres });
   const sudahMisi = r.misi.filter((m) => m.skor != null);
   const total = sudahMisi.reduce((n, m) => n + m.skor, 0);
   return h('div', { class: 'layar' },
