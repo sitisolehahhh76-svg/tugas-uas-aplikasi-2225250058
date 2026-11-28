@@ -135,6 +135,19 @@ Pembagian bagian (*bagian*) dalam satu tahap: tahap rubrik bisa terdiri dari beb
 
 Kunci jawaban **tidak pernah** dikirim ke browser sebelum siswa menjawab (mencegah mengintip lewat DevTools).
 
+### API key (tanpa token login)
+- Bila environment variable `HR_API_KEY` diisi, setiap permintaan `/api/...` wajib membawa header
+  `X-API-Key: <nilai>`. Tanpa key yang benar → `401 {"ok": false, "pesan": "API key tidak valid..."}`.
+  `navigator.sendBeacon` tidak bisa memasang header, jadi `?api_key=` juga diterima.
+- Frontend mendapat key dari `/js/config.js`, yang **dibuat server** dari environment. Key tidak ditulis di kode
+  maupun di GitHub.
+- Tidak ada token per pengguna, sesi login, atau masa berlaku. Key berfungsi sebagai **kunci aplikasi**:
+  menolak permintaan dari luar aplikasi (skrip/bot yang tidak tahu key). Karena halaman web harus bisa
+  memanggil API, key tetap terlihat oleh orang yang membuka DevTools. Data rahasia peneliti tetap
+  dilindungi `PENELITI_PIN`.
+- Mode statis (GitHub Pages/Netlify) tidak memakai key, karena API berjalan di dalam browser, tidak lewat jaringan.
+- Kosong (bawaan di laptop) = tanpa pemeriksaan.
+
 ## 5. Skema Database (SQLite)
 
 ```sql

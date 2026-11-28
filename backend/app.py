@@ -4,11 +4,13 @@ Jalankan:  python -m backend.app
 """
 from __future__ import annotations
 
+import hmac
+import json
 import os
 import tempfile
 from pathlib import Path
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 from . import bank, db
 from .engine import EkspresiTidakValid
@@ -33,6 +35,9 @@ def create_app(konfigurasi: dict | None = None) -> Flask:
         DATABASE=os.environ.get("HR_DATABASE", str(db_bawaan)),
         # Di internet, panel peneliti mati sampai PENELITI_PIN diisi di pengaturan Vercel.
         PENELITI_PIN=os.environ.get("PENELITI_PIN", "" if di_vercel else "1234"),
+        # API key aplikasi: bila diisi, setiap /api/... wajib menyertakan header X-API-Key.
+        # Kosong = tanpa pemeriksaan (pengembangan di laptop).
+        API_KEY=os.environ.get("HR_API_KEY", ""),
         JSON_AS_ASCII=False,
     )
     if konfigurasi:
@@ -51,6 +56,24 @@ def create_app(konfigurasi: dict | None = None) -> Flask:
     app.register_blueprint(latihan.bp)
     app.register_blueprint(misi.bp)
     app.register_blueprint(siswa.bp)
+
+    @app.before_request
+    def _cek_api_key():
+        """Tolak permintaan /api/... tanpa API key yang benar (tanpa sistem token login)."""
+        kunci = app.config["API_KEY"]
+        if not kunci or not request.path.startswith("/api/"):
+            return None
+        # header untuk fetch biasa; ?api_key= untuk navigator.sendBeacon (tidak bisa memasang header)
+        dikirim = request.headers.get("X-API-Key") or request.args.get("api_key", "")
+        if not hmac.compare_digest(dikirim.encode(), kunci.encode()):
+            return jsonify({"ok": False, "pesan": "API key tidak valid atau tidak dikirim."}), 401
+        return None
+
+    @app.get("/js/config.js")
+    def config_js():
+        """Konfigurasi frontend dibuat server agar API key diambil dari environment, bukan ditulis di kode."""
+        isi = f"export const STATIS = false;\nexport const API_KEY = {json.dumps(app.config['API_KEY'])};\n"
+        return Response(isi, mimetype="text/javascript", headers={"Cache-Control": "no-cache"})
 
     @app.errorhandler(EkspresiTidakValid)
     def _ekspresi_tidak_valid(e):

@@ -1,17 +1,20 @@
 // Pembungkus fetch + antrean log belajar (tetap tersimpan saat offline).
 // Mode STATIS (GitHub Pages): permintaan diteruskan ke Flask yang berjalan di browser.
-import { STATIS } from './config.js';
+import { API_KEY, STATIS } from './config.js';
 import { mintaLokal } from './python-lokal.js';
 import { gabungProgres, simpanProgresLokal, state } from './state.js';
 
-/** Permintaan mentah → {status, teks}. */
+/** Permintaan mentah → {status, teks}. API key dikirim lewat header X-API-Key. */
 export async function apiTeks(path, { method = 'GET', body } = {}) {
   if (STATIS) return mintaLokal(method, '/api' + path, body);
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (API_KEY) headers['X-API-Key'] = API_KEY;
   let r;
   try {
     r = await fetch('/api' + path, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -79,6 +82,8 @@ window.addEventListener('online', kirimLog);
 window.addEventListener('pagehide', () => {
   const a = bacaAntre();
   if (STATIS || !a.length || !state.kode) return; // mode statis: antrean dikirim saat dibuka lagi
-  const ok = navigator.sendBeacon?.('/api/log', new Blob([JSON.stringify({ kode: state.kode, entri: a })], { type: 'application/json' }));
+  // sendBeacon tidak bisa memasang header, jadi API key dikirim lewat ?api_key=
+  const url = '/api/log' + (API_KEY ? '?api_key=' + encodeURIComponent(API_KEY) : '');
+  const ok = navigator.sendBeacon?.(url,new Blob([JSON.stringify({ kode: state.kode, entri: a })], { type: 'application/json' }));
   if (ok) tulisAntre([]);
 });

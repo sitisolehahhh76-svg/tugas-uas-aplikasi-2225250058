@@ -6,6 +6,19 @@
 | PythonAnywhere | `https://<username>.pythonanywhere.com` | Satu database di server | Uji coba penelitian (data semua siswa terkumpul) |
 | Vercel | `https://tugas-uas-aplikasi-2225250058.vercel.app` | Tidak permanen | Demo saja |
 
+## API key (Vercel / PythonAnywhere)
+Agar API hanya bisa dipakai oleh aplikasi ini, tambahkan environment variable:
+
+| Key | Value |
+|---|---|
+| `HR_API_KEY` | teks acak panjang, mis. `hr-7Qm2xK9pL4vT8sWz` |
+| `PENELITI_PIN` | PIN panel peneliti (bukan 1234) |
+
+- **Vercel:** Project → **Settings → Environment Variables** → tambahkan keduanya, lalu **Deployments → Redeploy**.
+- **PythonAnywhere:** di file WSGI, tambahkan `os.environ["HR_API_KEY"] = "..."`, lalu **Reload**.
+- Cek: membuka `https://<situs>/api/misi` langsung di browser harus menampilkan `"API key tidak valid"`,
+  sedangkan aplikasinya tetap berjalan normal.
+
 ---
 
 # A. GitHub Pages (gratis, tanpa server)

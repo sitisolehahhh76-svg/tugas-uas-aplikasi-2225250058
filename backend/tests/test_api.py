@@ -110,6 +110,27 @@ def test_peneliti_perlu_pin(client):
     assert csv.status_code == 200 and "SALAH_FAKTA" in csv.data.decode("utf-8-sig")
 
 
+def test_api_key(tmp_path):
+    app = create_app({"DATABASE": str(tmp_path / "k.sqlite"), "API_KEY": "kunci-rahasia-123"})
+    c = app.test_client()
+    # tanpa key / key salah → ditolak
+    r = c.get("/api/misi")
+    assert r.status_code == 401 and r.get_json()["ok"] is False
+    assert c.get("/api/misi", headers={"X-API-Key": "salah"}).status_code == 401
+    # key benar lewat header, atau lewat ?api_key= (untuk sendBeacon)
+    assert c.get("/api/misi", headers={"X-API-Key": "kunci-rahasia-123"}).status_code == 200
+    assert c.post("/api/log?api_key=kunci-rahasia-123", json={"kode": "S01", "entri": []}).status_code == 200
+    # halaman web tetap bisa dibuka; frontend menerima key dari /js/config.js
+    assert c.get("/").status_code == 200
+    cfg = c.get("/js/config.js")
+    assert cfg.mimetype == "text/javascript" and 'API_KEY = "kunci-rahasia-123"' in cfg.get_data(as_text=True)
+
+
+def test_tanpa_api_key_terbuka(client):
+    assert client.get("/api/misi").status_code == 200
+    assert 'API_KEY = ""' in client.get("/js/config.js").get_data(as_text=True)
+
+
 def test_progres_lokal_dipulihkan(client):
     """Server 'lupa' (DB baru), browser mengirim cadangan progres → progres kembali."""
     lokal = {

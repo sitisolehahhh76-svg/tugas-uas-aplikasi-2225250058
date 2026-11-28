@@ -14,6 +14,9 @@ if proyek not in sys.path:
 # PIN panel peneliti (https://<username>.pythonanywhere.com/#/peneliti)
 os.environ["PENELITI_PIN"] = "ganti-pin-rahasia"   # <<< GANTI: jangan 1234
 
+# API key aplikasi: setiap /api/... wajib membawa header X-API-Key (kosongkan untuk mematikan)
+os.environ["HR_API_KEY"] = "ganti-dengan-teks-acak"  # <<< GANTI
+
 from backend.app import create_app  # noqa: E402
 
 application = create_app()

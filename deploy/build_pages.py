@@ -36,7 +36,10 @@ def bangun(tujuan: Path) -> list[str]:
 
     (tujuan / "py" / "daftar.json").write_text(json.dumps(berkas), encoding="utf-8")
     (tujuan / "js" / "config.js").write_text(
-        "// Dibuat oleh deploy/build_pages.py\nexport const STATIS = true;\n", encoding="utf-8"
+        "// Dibuat oleh deploy/build_pages.py\n"
+        "// Mode statis: API berjalan di browser, tidak lewat jaringan, jadi tidak perlu API key.\n"
+        "export const STATIS = true;\nexport const API_KEY = '';\n",
+        encoding="utf-8",
     )
     (tujuan / ".nojekyll").write_text("", encoding="utf-8")  # jangan buang file berawalan _ (mis. __init__.py)
     return berkas
