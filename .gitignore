@@ -5,3 +5,7 @@ __pycache__/
 instance/
 .env
 _site/
+.vercel
+
+.vercel
+.env*
