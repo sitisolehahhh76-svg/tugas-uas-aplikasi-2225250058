@@ -20,6 +20,16 @@ export async function apiTeks(path, { method = 'GET', body } = {}) {
   } catch {
     throw new Error('Tidak terhubung ke server. Periksa internet atau Wi-Fi kamu.');
   }
+  // 401 = API key ditolak. Biasanya karena tab lama masih memakai versi sebelum key dipasang:
+  // muat ulang sekali agar mengambil config.js terbaru (dibatasi sekali per sesi agar tidak berulang).
+  if (r.status === 401) {
+    let sudah = false;
+    try { sudah = sessionStorage.getItem('hr_muat_ulang_401') === '1'; sessionStorage.setItem('hr_muat_ulang_401', '1'); } catch { /* abaikan */ }
+    if (!sudah) {
+      location.reload();
+      return new Promise(() => {}); // tunggu halaman dimuat ulang
+    }
+  }
   return { status: r.status, teks: await r.text() };
 }
 
