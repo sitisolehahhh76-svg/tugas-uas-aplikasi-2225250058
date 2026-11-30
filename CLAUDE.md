@@ -31,7 +31,8 @@ backend/
   app.py              # Flask app factory, validasi bank soal saat start, sajikan frontend
   bank.py             # muat & validasi JSON soal; *_publik() membuang kunci
   db.py               # SQLite: siswa, progres, log
-  api/                # blueprint: latihan.py (aturan/langkah/sejenis), misi.py, siswa.py (masuk/progres/log/rapor/peneliti)
+  api/                # blueprint: latihan.py (aturan/langkah/sejenis), misi.py, siswa.py (masuk/progres/log/rapor/peneliti),
+                      #   ai.py (Gemini "Jelaskan dengan cara lain"; jawaban disensor, key dari GEMINI_API_KEY)
   engine/
     tokenizer.py      # "36 ÷ 6 × 2 − 3" → token
     solver.py         # langkah urutan operasi; op_sah() = semua operator yang boleh dikerjakan sekarang

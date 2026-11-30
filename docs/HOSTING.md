@@ -13,6 +13,11 @@ Agar API hanya bisa dipakai oleh aplikasi ini, tambahkan environment variable:
 |---|---|
 | `HR_API_KEY` | teks acak panjang, mis. `hr-7Qm2xK9pL4vT8sWz` |
 | `PENELITI_PIN` | PIN panel peneliti (bukan 1234) |
+| `GEMINI_API_KEY` | key gratis dari https://aistudio.google.com/apikey (berawalan `AIza`). Mengaktifkan tombol **🤖 Jelaskan dengan cara lain** |
+
+`GEMINI_API_KEY` **jangan pernah** ditulis di kode atau GitHub, dan jangan aktifkan *billing* di Google
+agar tetap gratis. Jika kuota harian habis, tombol AI menampilkan pesan dan aplikasi tetap berjalan.
+Fitur AI tidak tersedia di GitHub Pages/Netlify (key akan terlihat publik).
 
 - **Vercel:** Project → **Settings → Environment Variables** → tambahkan keduanya, lalu **Deployments → Redeploy**.
 - **PythonAnywhere:** di file WSGI, tambahkan `os.environ["HR_API_KEY"] = "..."`, lalu **Reload**.

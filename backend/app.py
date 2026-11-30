@@ -51,8 +51,9 @@ def create_app(konfigurasi: dict | None = None) -> Flask:
 
     db.siapkan(app)
 
-    from .api import latihan, misi, siswa
+    from .api import ai, latihan, misi, siswa
 
+    app.register_blueprint(ai.bp)
     app.register_blueprint(latihan.bp)
     app.register_blueprint(misi.bp)
     app.register_blueprint(siswa.bp)

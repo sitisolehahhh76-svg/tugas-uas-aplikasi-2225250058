@@ -135,6 +135,15 @@ Pembagian bagian (*bagian*) dalam satu tahap: tahap rubrik bisa terdiri dari beb
 
 Kunci jawaban **tidak pernah** dikirim ke browser sebelum siswa menjawab (mencegah mengintip lewat DevTools).
 
+### Gemini AI — "Jelaskan dengan cara lain" (`backend/api/ai.py`)
+- `GET /api/ai/status` → `{aktif}`; `POST /api/ai/jelaskan {ekspresi}` → `{teks}`.
+- Engine Python menentukan langkah yang benar dan aturannya, lalu fakta itu dikirim ke Gemini.
+  Gemini hanya menjelaskan **alasannya** dengan cara lain, maksimal 3 kalimat.
+- Hasil langkah & hasil akhir **disensor** menjadi "…" sebelum dikirim ke siswa (DS01).
+- Hanya ekspresi yang dikirim ke Google, tanpa kode siswa. Key dari environment `GEMINI_API_KEY`.
+- Memakai `urllib` (tanpa dependensi baru). Model default `gemini-flash-latest`, cadangan
+  `gemini-2.5-flash`; bisa diganti dengan environment `GEMINI_MODEL`.
+
 ### API key (tanpa token login)
 - Bila environment variable `HR_API_KEY` diisi, setiap permintaan `/api/...` wajib membawa header
   `X-API-Key: <nilai>`. Tanpa key yang benar → `401 {"ok": false, "pesan": "API key tidak valid..."}`.

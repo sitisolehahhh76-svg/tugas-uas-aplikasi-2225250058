@@ -6,6 +6,7 @@ export const state = {
   bukaSemua: false,
   lencana: [],
   latihan: null, // daftar level dari /api/latihan
+  aiAktif: false, // tombol "Jelaskan dengan cara lain" (Gemini) tampil bila server punya GEMINI_API_KEY
 };
 
 const KUNCI_KODE = 'hr_kode';

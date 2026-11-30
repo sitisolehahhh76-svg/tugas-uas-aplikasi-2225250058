@@ -7,7 +7,8 @@ import { h, kosongkan } from '../ui/dom.js';
 import { renderEkspresi, teksDari } from '../ui/ekspresi.js';
 import { inputAngka } from '../ui/angka.js';
 import { Petunjuk, RingkasanLangkah, UmpanBalik } from '../ui/umpan.js';
-import { ALASAN_LABEL } from '../teks.js';
+import { AI, ALASAN_LABEL } from '../teks.js';
+import { state } from '../state.js';
 import { ContohLangkah } from './contoh.js';
 
 /**
@@ -186,7 +187,31 @@ export function SolverLangkah({ token, item, maksLangkah = Infinity, riwayatAwal
   }
 
   function pasangBantuan() {
+    if (state.aiAktif) wadahBantuan.prepend(buatTombolAI());
     wadahBantuan.prepend(petunjuk.el);
+  }
+
+  /** Gemini menjelaskan ALASAN langkah berikutnya dengan cara lain; hasil hitungan disensor server. */
+  function buatTombolAI() {
+    const isi = h('div', { 'aria-live': 'polite' });
+    const tombol = h('button', {
+      type: 'button', class: 'btn btn-kecil',
+      onclick: async () => {
+        tombol.disabled = true;
+        kosongkan(isi, h('p', { class: 'keterangan' }, AI.memuat));
+        try {
+          const d = await post('/ai/jelaskan', { ekspresi: teksDari(tok) });
+          catat({ item, langkah: langkahKe + 1, jenis: 'ai_jelaskan' });
+          kosongkan(isi, h('div', { class: 'petunjuk-isi' },
+            h('p', { class: 'petunjuk-baris' }, h('strong', {}, AI.judul + ': '), d.teks),
+            h('p', { class: 'keterangan', style: 'margin:4px 0 0;font-size:0.85rem' }, AI.catatan)));
+        } catch (e) {
+          kosongkan(isi, h('p', { class: 'galat' }, e.message));
+        }
+        tombol.disabled = false;
+      },
+    }, AI.tombol);
+    return h('div', { class: 'petunjuk' }, tombol, isi);
   }
 
   el.append(instruksi, wadahEkspresi, umpan.el, wadahJawab, wadahBantuan, wadahRingkasan);

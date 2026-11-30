@@ -28,7 +28,14 @@ export const ZONA = [
   { id: 'misi', nama: 'Misi Literasi', sub: '4 masalah sehari-hari', href: '#/misi' },
 ];
 
-export const PESAN_KUNCI = 'Selesaikan bagian sebelumnya dulu untuk membuka ini.';
+export const AI = {
+  tombol: '🤖 Jelaskan dengan cara lain',
+  memuat: 'Sedang menyiapkan penjelasan…',
+  judul: 'Penjelasan AI',
+  catatan: 'Dibuat oleh AI (Gemini) dan bisa keliru. Aturan di aplikasi ini tetap yang utama.',
+};
+
+export const PESAN_KUNCI ='Selesaikan bagian sebelumnya dulu untuk membuka ini.';
 
 export const LENCANA_IKON = {
   'penjaga-kurung': '( )',
