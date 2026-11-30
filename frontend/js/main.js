@@ -10,6 +10,8 @@ import { layarDaftarMisi, layarMisi } from './game/misi.js';
 import { layarPemanasan } from './game/pemanasan.js';
 import { layarPeta, layarRapor } from './game/peta.js';
 import { layarPeneliti } from './game/peneliti.js';
+import { layarTentang } from './game/tentang.js';
+import { TENTANG } from './teks.js';
 
 const app = document.getElementById('app');
 const bilah = document.getElementById('bilah');
@@ -23,6 +25,7 @@ const RUTE = {
   soal: { judul: 'Latihan', layar: layarSoal, kembali: (id) => `#/level/${id.split('-')[0]}` },
   misi: { judul: 'Misi Literasi', layar: (id) => (id ? layarMisi(id) : layarDaftarMisi()), kembali: (id) => (id ? '#/misi' : '#/peta') },
   rapor: { judul: 'Rapor', layar: layarRapor },
+  tentang: { judul: TENTANG.judul, layar: layarTentang, tanpaMasuk: true },
   peneliti: { judul: 'Panel Peneliti', layar: layarPeneliti, tanpaMasuk: true },
 };
 
@@ -77,7 +80,8 @@ function layarMasuk() {
   return h('div', { class: 'layar' },
     h('h1', { style: 'margin-top:24px' }, 'HitungRuntut'),
     h('p', {}, 'Belajar operasi hitung campuran langkah demi langkah — kurung, kali-bagi, tambah-kurang.'),
-    h('div', { class: 'kartu' }, form));
+    h('div', { class: 'kartu' }, form),
+    h('a', { class: 'tautan-tentang', href: '#/tentang' }, TENTANG.tautan));
 }
 
 function gambarBilah(judul, kembali) {

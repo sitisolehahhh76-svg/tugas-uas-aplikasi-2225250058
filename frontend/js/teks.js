@@ -35,7 +35,31 @@ export const AI = {
   catatan: 'Dibuat oleh AI (Gemini) dan bisa keliru. Aturan di aplikasi ini tetap yang utama.',
 };
 
-export const PESAN_KUNCI ='Selesaikan bagian sebelumnya dulu untuk membuka ini.';
+export const TENTANG = {
+  judul: 'Tentang Aplikasi',
+  ringkas: 'HitungRuntut — game belajar operasi hitung bilangan campuran untuk SMP kelas VIII.',
+  judulKey: '🔑 API Key',
+  keyAplikasi: 'API key aplikasi (HR_API_KEY)',
+  keyAplikasiAktif: (akhir) => `Kunci ${akhir} · dikirim otomatis oleh aplikasi di setiap permintaan (header X-API-Key)`,
+  keyGemini: 'API key Gemini AI (GEMINI_API_KEY)',
+  keyGeminiAktif: (akhir, model) => `Kunci ${akhir} · model ${model} · dipakai tombol 🤖 Jelaskan dengan cara lain`,
+  belumDiisi: (nama) => `${nama} belum diisi di server`,
+  statisTidakPerlu: 'Tidak diperlukan: versi ini menjalankan Python langsung di browser',
+  aktif: '✓ Aktif',
+  mati: '✕ Belum aktif',
+  catatanKeamanan: 'Demi keamanan, isi lengkap API key disimpan di server (Vercel → Settings → Environment Variables). '
+    + 'Di sini hanya ditampilkan 4 karakter terakhir sebagai bukti.',
+  judulTeknologi: '⚙️ Teknologi',
+  teknologi: [
+    'Backend: Python (Flask) — mesin urutan operasi, pemeriksa langkah, penskoran rubrik',
+    'Frontend: JavaScript (tanpa framework) — ringan untuk HP',
+    'AI: Google Gemini (gratis, Google AI Studio)',
+    'Penyimpanan: SQLite + cadangan progres di HP siswa',
+  ],
+  tautan: 'ℹ️ Tentang aplikasi & API key',
+};
+
+export const PESAN_KUNCI = 'Selesaikan bagian sebelumnya dulu untuk membuka ini.';
 
 export const LENCANA_IKON = {
   'penjaga-kurung': '( )',

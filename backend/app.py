@@ -70,6 +70,24 @@ def create_app(konfigurasi: dict | None = None) -> Flask:
             return jsonify({"ok": False, "pesan": "API key tidak valid atau tidak dikirim."}), 401
         return None
 
+    @app.get("/api/info")
+    def info():
+        """Status API key untuk halaman "Tentang Aplikasi".
+
+        Isi key TIDAK pernah dikirim: hanya status aktif + 4 karakter terakhir sebagai bukti.
+        """
+        from .api.ai import kunci_gemini, model_utama
+
+        def samar(k: str) -> str | None:
+            return "…" + k[-4:] if len(k) >= 8 else None
+
+        kunci_app, kunci_ai = app.config["API_KEY"], kunci_gemini()
+        return jsonify({"ok": True, "data": {
+            "api_key_aplikasi": {"aktif": bool(kunci_app), "akhir": samar(kunci_app)},
+            "gemini": {"aktif": bool(kunci_ai), "akhir": samar(kunci_ai),
+                       "model": model_utama() if kunci_ai else None},
+        }})
+
     @app.get("/js/config.js")
     def config_js():
         """Konfigurasi frontend dibuat server agar API key diambil dari environment, bukan ditulis di kode."""

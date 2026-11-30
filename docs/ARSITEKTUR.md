@@ -128,6 +128,7 @@ Catatan: bila ada dua perkalian di suku berbeda (`2 × 3 + 4 × 5`), keduanya **
 | POST | `/api/misi/<id>/cek` | `{tahap, bagian, jawaban, percobaan}` → `{benar, skor, pesan, pembahasan?}` (pembahasan muncul bila benar atau setelah 3 percobaan) |
 | POST | `/api/misi/<id>/selesai` | Skor akhir per tahap rubrik, potongan petunjuk level 3, simpan progres |
 | GET | `/api/rapor/<kode>` | Rekap level, skor per indikator literasi, lencana |
+| GET | `/api/info` | Status API key aplikasi & Gemini (aktif + 4 karakter terakhir saja) untuk halaman `#/tentang` |
 | POST | `/api/log` | Batch log aktivitas |
 | GET | `/api/peneliti/rekap` · `/api/peneliti/ekspor.csv?tabel=progres|log` | Panel peneliti (PIN di `.env`) |
 

@@ -2,7 +2,7 @@
 import { post } from '../api.js';
 import { angkaSkor, bintang, h } from '../ui/dom.js';
 import { bintangLevel, levelSelesai, selesai, state, zonaTerbuka } from '../state.js';
-import { LENCANA_IKON, ZONA } from '../teks.js';
+import { LENCANA_IKON, TENTANG, ZONA } from '../teks.js';
 
 function statusZona(z) {
   if (!zonaTerbuka(z.id)) return '🔒';
@@ -28,7 +28,9 @@ export async function layarPeta() {
         h('span', { class: 'isi' }, h('span', { class: 'nama' }, z.nama), h('span', { class: 'sub' }, z.sub)),
         h('span', { class: 'status' }, statusZona(z))));
     })),
-    h('div', { class: 'aksi' }, h('a', { class: 'btn btn-lebar', href: '#/rapor' }, '📊 Rapor & lencana')),
+    h('div', { class: 'aksi' },
+      h('a', { class: 'btn', href: '#/rapor' }, '📊 Rapor & lencana'),
+      h('a', { class: 'btn', href: '#/tentang' }, TENTANG.tautan)),
   );
 }
 

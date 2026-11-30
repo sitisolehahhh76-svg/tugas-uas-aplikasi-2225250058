@@ -50,6 +50,11 @@ def _model() -> list[str]:
     return [pilihan] if pilihan else list(MODEL_CADANGAN)
 
 
+def model_utama() -> str:
+    """Model Gemini yang dicoba pertama (ditampilkan di halaman Tentang Aplikasi)."""
+    return _model()[0]
+
+
 def panggil_gemini(prompt: str) -> str:
     """Kirim prompt ke Gemini, kembalikan teks jawaban. Mencoba model cadangan bila model tidak ada."""
     data = json.dumps({

@@ -10,7 +10,7 @@ Sumber kebutuhan: wawancara siswa (lihat [docs/ANALISIS_KEBUTUHAN.md](docs/ANALI
 
 ## Stack Wajib
 
-- **Python 3.11+** — backend Flask di `backend/`. Semua logika matematika (tokenisasi, urutan operasi, pemeriksaan langkah, penskoran) **ditulis di Python** dan menjadi sumber kebenaran.
+- **Python 3.11+** — backend Flask di `backend/`. Semua logika matematika (tokenisasi, urutan operasihttps://tugas-uas-aplikasi-2225250058.vercel.app/, pemeriksaan langkah, penskoran) **ditulis di Python** dan menjadi sumber kebenaran.
 - **JavaScript (vanilla, ES modules)** — frontend di `frontend/`. Tanpa framework berat (tanpa React/Vue) agar ringan di HP spesifikasi rendah. Tanpa build step.
 - SQLite untuk penyimpanan; JSON untuk bank soal.
 - Dilarang menambah dependensi baru tanpa alasan tertulis di PR/commit.
@@ -52,8 +52,9 @@ frontend/                 # semua path RELATIF (GitHub Pages berjalan di subfold
     ui/    dom.js  ekspresi.js  angka.js  umpan.js (umpan balik, petunjuk, ringkasan)
     game/  contoh.js (worked example)  langkah.js (pengerjaan mandiri)  latihan.js  misi.js
            aturan.js  pemanasan.js  peta.js (peta & rapor)  peneliti.js
+           tentang.js (#/tentang: teknologi & status API key — isi key tidak pernah ditampilkan)
 deploy/                   # build_pages.py (situs statis), pythonanywhere_wsgi.py
-.github/workflows/pages.yml   # tes + terbitkan ke GitHub Pages saat push ke main
+.github/workflows/pages.yml   # tes + https://tugas-uas-aplikasi-2225250058.vercel.app/terbitkan ke GitHub Pages saat push ke main
 app.py                    # titik masuk Vercel
 docs/                     # HOSTING.md: GitHub Pages / PythonAnywhere / Vercel
 ```
