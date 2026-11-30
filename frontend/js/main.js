@@ -11,7 +11,8 @@ import { layarPemanasan } from './game/pemanasan.js';
 import { layarPeta, layarRapor } from './game/peta.js';
 import { layarPeneliti } from './game/peneliti.js';
 import { layarTentang } from './game/tentang.js';
-import { TENTANG } from './teks.js';
+import { CHAT, TENTANG } from './teks.js';
+import { resetChat, tombolChat, tutupChat } from './ui/chat.js';
 
 const app = document.getElementById('app');
 const bilah = document.getElementById('bilah');
@@ -45,6 +46,7 @@ async function masukDengan(kode) {
 
 function keluar() {
   kirimLog();
+  resetChat(); // HP bisa dipakai bergantian: percakapan siswa sebelumnya dihapus
   state.kode = null;
   state.progres = {};
   simpanKode(null);
@@ -89,7 +91,10 @@ function gambarBilah(judul, kembali) {
   kosongkan(bilah,
     kembali ? h('a', { class: 'btn btn-kecil btn-teks', href: kembali, 'aria-label': 'Kembali' }, '←') : h('span', { style: 'width:44px' }),
     h('span', { class: 'judul-bilah' }, judul),
+    tombolChat(() => null, { label: CHAT.ikonBilah, kelas: 'btn btn-kecil btn-teks ikon-chat' }),
     h('button', { type: 'button', class: 'btn btn-kecil btn-teks kode', onclick: keluar, title: 'Keluar' }, `${state.kode} · Keluar`));
+  const ikon = bilah.querySelector('.ikon-chat');
+  if (ikon) { ikon.setAttribute('aria-label', CHAT.tombol); ikon.title = CHAT.judul; }
 }
 
 async function tampilkan() {
@@ -129,7 +134,7 @@ async function tampilkan() {
   app.focus({ preventScroll: true });
 }
 
-window.addEventListener('hashchange', tampilkan);
+window.addEventListener('hashchange', () => { tutupChat(); tampilkan(); });
 
 function mulaiStatis() {
   const status = h('p', { class: 'memuat', role: 'status' }, 'Menyiapkan…');

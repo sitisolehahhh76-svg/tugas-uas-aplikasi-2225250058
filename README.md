@@ -78,6 +78,8 @@ pytest
 - Kartu aturan + alasan, contoh bertahap dengan tombol "Ulangi penjelasan"
 - Latihan 3 level × 6 soal: contoh → pilih langkah pertama → lengkapi → mandiri; soal sejenis tanpa batas; cek ulang
 - Petunjuk 3 tingkat yang tidak pernah memberi jawaban akhir; contoh soal mirip setelah 3× salah
+- **Pembimbing AI "Kak Runtut"** (Gemini): siswa bertanya bebas saat kesulitan, dibimbing tanpa diberi jawaban
+- Tombol **🤖 Jelaskan dengan cara lain** (Gemini) dan halaman **Tentang Aplikasi** berisi status API key
 - 4 misi literasi sesuai kisi-kisi (skor maks. 6 per misi), rapor per indikator, lencana
 - Log belajar + panel peneliti + ekspor CSV; PWA; mode gelap; tanpa timer
 

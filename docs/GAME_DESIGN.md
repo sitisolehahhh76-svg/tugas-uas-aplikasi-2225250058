@@ -139,6 +139,19 @@ Konteks: 2 tiket dewasa @ Rp35.000, 3 tiket anak @ Rp20.000, bayar Rp150.000. Se
 
 **Total Misi Literasi: 24 poin.** Rapor menampilkan skor per indikator (Reasoning, Formulating, Employing, Interpreting) sehingga peneliti bisa melihat indikator terlemah.
 
+## 4b. Pembimbing AI — "Kak Runtut"
+
+Teman bertanya saat siswa kesulitan, seperti guru pembimbing (FR-19).
+
+| Aturan | Alasan |
+|---|---|
+| Membimbing dengan pertanyaan pancingan & petunjuk kecil satu langkah; jawaban akhir tidak pernah diberikan (disensor server) | DS01, GL03 |
+| Jawaban singkat (≤ 4 kalimat, satu ide) dan bahasa sederhana | EL02, EL03 |
+| Menjelaskan alasan aturan dengan contoh sehari-hari | EL05 |
+| Tahu soal yang sedang dikerjakan (konteks otomatis) dan langkah benarnya dari engine Python | GL04, ketepatan matematika |
+| Tombol pertanyaan cepat (mis. "Aku bingung mulai dari mana") untuk siswa yang sulit merumuskan pertanyaan | EL01, beban kognitif |
+| Hanya membahas pelajaran; tidak meminta data pribadi | Privasi |
+
 ## 5. Penghargaan
 
 | Elemen | Aturan |

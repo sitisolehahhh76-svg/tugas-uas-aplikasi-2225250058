@@ -2,7 +2,8 @@
 import { post } from '../api.js';
 import { angkaSkor, bintang, h } from '../ui/dom.js';
 import { bintangLevel, levelSelesai, selesai, state, zonaTerbuka } from '../state.js';
-import { LENCANA_IKON, TENTANG, ZONA } from '../teks.js';
+import { CHAT, LENCANA_IKON, TENTANG, ZONA } from '../teks.js';
+import { bukaChat } from '../ui/chat.js';
 
 function statusZona(z) {
   if (!zonaTerbuka(z.id)) return '🔒';
@@ -28,6 +29,10 @@ export async function layarPeta() {
         h('span', { class: 'isi' }, h('span', { class: 'nama' }, z.nama), h('span', { class: 'sub' }, z.sub)),
         h('span', { class: 'status' }, statusZona(z))));
     })),
+    state.aiAktif ? h('button', { type: 'button', class: 'zona kartu-pembimbing', onclick: () => bukaChat(null) },
+      h('span', { class: 'nomor', 'aria-hidden': 'true' }, '💬'),
+      h('span', { class: 'isi' }, h('span', { class: 'nama' }, CHAT.kartuJudul), h('span', { class: 'sub' }, CHAT.kartuSub)),
+      h('span', { class: 'status' }, 'Tanya →')) : null,
     h('div', { class: 'aksi' },
       h('a', { class: 'btn', href: '#/rapor' }, '📊 Rapor & lencana'),
       h('a', { class: 'btn', href: '#/tentang' }, TENTANG.tautan)),

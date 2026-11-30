@@ -1,10 +1,10 @@
 // Service worker: aset statis tersedia offline; API selalu ke jaringan.
 // Path relatif agar berjalan di root (Flask) maupun subfolder (GitHub Pages).
-const VERSI = 'hitungruntut-v4';
+const VERSI = 'hitungruntut-v5';
 const ASET = [
   './', 'css/style.css', 'manifest.webmanifest', 'icon.svg',
   'js/main.js', 'js/api.js', 'js/state.js', 'js/teks.js', 'js/config.js', 'js/python-lokal.js',
-  'js/ui/dom.js', 'js/ui/ekspresi.js', 'js/ui/angka.js', 'js/ui/umpan.js',
+  'js/ui/dom.js', 'js/ui/ekspresi.js', 'js/ui/angka.js', 'js/ui/umpan.js', 'js/ui/chat.js',
   'js/game/contoh.js', 'js/game/langkah.js', 'js/game/latihan.js', 'js/game/misi.js',
   'js/game/aturan.js', 'js/game/pemanasan.js', 'js/game/peta.js', 'js/game/peneliti.js', 'js/game/tentang.js',
 ];

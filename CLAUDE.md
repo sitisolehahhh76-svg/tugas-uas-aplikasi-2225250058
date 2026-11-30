@@ -32,7 +32,8 @@ backend/
   bank.py             # muat & validasi JSON soal; *_publik() membuang kunci
   db.py               # SQLite: siswa, progres, log
   api/                # blueprint: latihan.py (aturan/langkah/sejenis), misi.py, siswa.py (masuk/progres/log/rapor/peneliti),
-                      #   ai.py (Gemini "Jelaskan dengan cara lain"; jawaban disensor, key dari GEMINI_API_KEY)
+                      #   ai.py (Gemini: "Jelaskan dengan cara lain" + Pembimbing AI /api/ai/chat;
+                      #   fakta langkah dari engine, jawaban disensor, key dari GEMINI_API_KEY)
   engine/
     tokenizer.py      # "36 ÷ 6 × 2 − 3" → token
     solver.py         # langkah urutan operasi; op_sah() = semua operator yang boleh dikerjakan sekarang
@@ -50,6 +51,7 @@ frontend/                 # semua path RELATIF (GitHub Pages berjalan di subfold
     config.js (STATIS=false; build Pages menimpa jadi true)
     python-lokal.js (mode Pages: Pyodide menjalankan backend Flask yang sama di browser)
     ui/    dom.js  ekspresi.js  angka.js  umpan.js (umpan balik, petunjuk, ringkasan)
+           chat.js (Pembimbing AI "Kak Runtut": panel chat; reset saat siswa keluar)
     game/  contoh.js (worked example)  langkah.js (pengerjaan mandiri)  latihan.js  misi.js
            aturan.js  pemanasan.js  peta.js (peta & rapor)  peneliti.js
            tentang.js (#/tentang: teknologi & status API key — isi key tidak pernah ditampilkan)
@@ -81,6 +83,7 @@ Menambah soal: edit JSON lalu jalankan `pytest` — `test_bank_soal_sehat` menol
 | Satu langkah per layar; ringkasan langkah selesai selalu terlihat | IL04, EL04, DS01 |
 | Bagian yang sedang dikerjakan diberi penanda (highlight); isi kurung punya warna khusus | IL01, IL02, EL01 |
 | Jangan langsung menampilkan jawaban; petunjuk dibuka bertahap (3 tingkat) | DS01, GL03 |
+| Pembimbing AI membimbing dengan pertanyaan pancingan, tidak memberi jawaban; hasil hitungan selalu disensor server | DS01, GL03, GL04 |
 | Umpan balik menyebut **langkah mana** yang keliru dan memberi kesempatan memperbaiki | GL04 |
 | Setiap aturan disertai "kenapa" dalam satu kalimat sederhana | EL05 |
 | Tidak ada timer/hitung mundur di mode belajar; ada tombol "ulangi penjelasan" | EL02 |

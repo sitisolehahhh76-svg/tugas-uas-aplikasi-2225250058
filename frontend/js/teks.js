@@ -35,6 +35,28 @@ export const AI = {
   catatan: 'Dibuat oleh AI (Gemini) dan bisa keliru. Aturan di aplikasi ini tetap yang utama.',
 };
 
+export const CHAT = {
+  tombol: '💬 Tanya Pembimbing AI',
+  ikonBilah: '💬',
+  judul: 'Pembimbing AI',
+  subjudul: 'Kak Runtut · membantu kalau kamu bingung',
+  kartuJudul: 'Pembimbing AI',
+  kartuSub: 'Bingung? Tanya Kak Runtut di sini',
+  tutup: '✕ Tutup',
+  kirim: 'Kirim',
+  placeholder: 'Tulis pertanyaanmu…',
+  mengetik: 'Kak Runtut sedang mengetik…',
+  membahas: 'Sekarang membahas:',
+  sapa: 'Halo! Aku Kak Runtut, Pembimbing AI-mu 👋\nCeritakan bagian mana yang membuatmu bingung. '
+    + 'Aku akan membantu pelan-pelan, tapi jawabannya tetap kamu yang menemukan, ya!',
+  sapaKonteks: (label) => `Halo! Aku Kak Runtut, Pembimbing AI-mu 👋\nKita bahas ${label}, ya. Bagian mana yang membuatmu bingung?`,
+  catatan: 'Pembimbing AI (Gemini) bisa keliru. Jangan tulis nama lengkap atau data pribadi.',
+  saranUmum: ['Kenapa × dikerjakan sebelum +?', 'Apa bedanya × dan ÷?', 'Kenapa isi kurung dulu?', 'Aku bingung mulai dari mana'],
+  saranLangkah: ['Langkah pertamanya yang mana?', 'Kenapa bagian ini dulu?', 'Aku salah terus, bantu aku dong', 'Kasih contoh yang mirip'],
+  saranMisi: ['Aku bingung maksud soalnya', 'Informasi apa yang penting?', 'Bagaimana membuat kalimat matematikanya?', 'Kasih petunjuk kecil dong'],
+  labelMisi: (judul, tahap) => `misi "${judul}" tahap ${tahap}`,
+};
+
 export const TENTANG = {
   judul: 'Tentang Aplikasi',
   ringkas: 'HitungRuntut — game belajar operasi hitung bilangan campuran untuk SMP kelas VIII.',

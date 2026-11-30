@@ -327,6 +327,63 @@ td.angka, th.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .status-mati { color: var(--teks-lemah); font-weight: 700; white-space: nowrap; }
 .tautan-tentang { display: block; text-align: center; margin-top: 16px; color: var(--aksen); }
 
+/* ---------- Pembimbing AI (chat) ---------- */
+.chat-panel {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));
+}
+.chat-panel[hidden] { display: none; }
+@media (min-width: 720px) {
+  .chat-panel {
+    inset: auto 16px 16px auto; width: 400px; height: min(640px, calc(100vh - 32px));
+    border: 1px solid var(--garis); border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+  }
+}
+@media (max-width: 719px) { body.chat-terbuka { overflow: hidden; } }
+.chat-kepala {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--garis);
+}
+.chat-kepala small { display: block; }
+.chat-daftar {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 0;
+}
+.chat-pesan {
+  max-width: 85%; padding: 10px 14px; border-radius: 16px;
+  white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45;
+}
+.chat-pembimbing { align-self: flex-start; background: var(--info-bg); border-bottom-left-radius: 4px; }
+.chat-siswa { align-self: flex-end; background: var(--aksen); color: var(--aksen-teks); border-bottom-right-radius: 4px; }
+.chat-info { align-self: center; max-width: 100%; font-size: 0.85rem; color: var(--teks-lemah); background: var(--selesai-bg); }
+.chat-galat { align-self: flex-start; background: var(--salah-bg); color: var(--salah); }
+.chat-mengetik { align-self: flex-start; color: var(--teks-lemah); font-style: italic; }
+.chat-saran { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+.chat-chip {
+  flex: none; min-height: 40px; padding: 6px 12px;
+  border: 1.5px solid var(--aksen); border-radius: 999px;
+  background: var(--permukaan); color: var(--aksen);
+  font: inherit; font-size: 0.9rem; cursor: pointer; touch-action: manipulation;
+}
+.chat-bawah { display: flex; gap: 8px; align-items: flex-end; }
+.chat-input {
+  flex: 1; min-width: 0; min-height: 48px; max-height: 120px; resize: none;
+  padding: 11px 12px; font: inherit; font-size: 16px; /* 16px: mencegah zoom otomatis di HP */
+  border: 2px solid var(--garis); border-radius: 12px;
+  background: var(--permukaan); color: var(--teks);
+}
+.chat-input:focus { outline: none; border-color: var(--aksen); }
+.chat-bawah .btn { flex: none; }
+.chat-catatan { font-size: 0.8rem; color: var(--teks-lemah); margin: 6px 0 0; text-align: center; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.kartu-pembimbing { margin-top: 10px; border-color: var(--aksen); }
+.kartu-pembimbing .nomor { background: var(--aksen); color: var(--aksen-teks); }
+.kartu-pembimbing .status { color: var(--aksen); font-weight: 700; }
+.chat-kepala .btn { flex: none; white-space: nowrap; }

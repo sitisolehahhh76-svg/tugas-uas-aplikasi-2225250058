@@ -60,6 +60,7 @@ DS01 contoh langkah satu-satu, jangan langsung jawaban · DS02 latihan mudah →
 | FR-16 | Log belajar: langkah, jawaban, jumlah petunjuk dibuka, jumlah "ulangi penjelasan", waktu (hanya dicatat, tidak ditampilkan sebagai tekanan) | Matriks uji | Wajib |
 | FR-17 | Halaman peneliti/guru: rekap per kode siswa + ekspor CSV | Matriks uji | Sedang |
 | FR-18 | Pre-test & post-test singkat (opsional) untuk membandingkan sebelum/sesudah | Matriks uji (EL04/GL03) | Sedang |
+| FR-19 | Pembimbing AI ("Kak Runtut", Gemini): siswa bertanya bebas saat kesulitan; dibimbing dengan petunjuk kecil & pertanyaan pancingan tanpa diberi jawaban; konteks soal otomatis | GL03, GL04, DS01, EL05 | Sedang |
 
 ## 3. Kebutuhan Non-Fungsional (NFR)
 

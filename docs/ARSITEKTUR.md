@@ -142,8 +142,22 @@ Kunci jawaban **tidak pernah** dikirim ke browser sebelum siswa menjawab (menceg
   Gemini hanya menjelaskan **alasannya** dengan cara lain, maksimal 3 kalimat.
 - Hasil langkah & hasil akhir **disensor** menjadi "…" sebelum dikirim ke siswa (DS01).
 - Hanya ekspresi yang dikirim ke Google, tanpa kode siswa. Key dari environment `GEMINI_API_KEY`.
-- Memakai `urllib` (tanpa dependensi baru). Model default `gemini-flash-latest`, cadangan
-  `gemini-2.5-flash`; bisa diganti dengan environment `GEMINI_MODEL`.
+- Memakai `urllib` (tanpa dependensi baru). Urutan model: `gemini-flash-lite-latest` →
+  `gemini-flash-latest` → `gemini-3.8-flash` (yang sibuk/hilang/lambat dilewati; total maks. 9 detik
+  agar di bawah batas fungsi Vercel). Bisa dipaksa dengan environment `GEMINI_MODEL`.
+
+### Pembimbing AI "Kak Runtut" — chat (`POST /api/ai/chat`, `frontend/js/ui/chat.js`)
+- Siswa bertanya bebas saat kesulitan. Pintu masuk: kartu **Pembimbing AI** di Peta Belajar, ikon 💬 di
+  bilah atas, dan tombol **💬 Tanya Pembimbing AI** di setiap langkah soal & tahap misi.
+- Body: `{pesan: [{peran: "siswa"|"pembimbing", teks}], konteks?}`; konteks `{jenis:"langkah", ekspresi}`
+  atau `{jenis:"misi", misi_id, tahap, bagian}` dikirim otomatis bila chat dibuka dari soal/misi.
+- Server menambahkan **fakta dari engine** ke instruksi Gemini: langkah benar berikutnya + aturannya, juga untuk
+  soal yang diketik siswa di pesannya (dideteksi `ekspresi_dalam`). Kunci jawaban misi **tidak** diberikan ke Gemini.
+- **Sensor**: semua hasil langkah yang belum dikerjakan & semua angka jawaban misi diganti "…"; angka yang
+  ditulis siswa sendiri atau tertulis di cerita/soal tidak disensor.
+- Riwayat maks. 10 pesan; panel melayang sehingga soal yang sedang dikerjakan tidak hilang; percakapan dihapus
+  saat siswa keluar (HP bisa dipakai bergantian). Pertanyaan siswa dicatat di log (`chat_tanya`, maks. 200 huruf)
+  untuk analisis kesulitan siswa.
 
 ### API key (tanpa token login)
 - Bila environment variable `HR_API_KEY` diisi, setiap permintaan `/api/...` wajib membawa header

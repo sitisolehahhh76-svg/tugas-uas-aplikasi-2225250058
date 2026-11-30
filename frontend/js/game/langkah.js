@@ -9,6 +9,7 @@ import { inputAngka } from '../ui/angka.js';
 import { Petunjuk, RingkasanLangkah, UmpanBalik } from '../ui/umpan.js';
 import { AI, ALASAN_LABEL } from '../teks.js';
 import { state } from '../state.js';
+import { tombolChat } from '../ui/chat.js';
 import { ContohLangkah } from './contoh.js';
 
 /**
@@ -187,6 +188,9 @@ export function SolverLangkah({ token, item, maksLangkah = Infinity, riwayatAwal
   }
 
   function pasangBantuan() {
+    // urutan tampil: Petunjuk → Jelaskan dengan cara lain → Tanya Pembimbing AI
+    const chat = tombolChat(() => ({ jenis: 'langkah', ekspresi: teksDari(tok) }));
+    if (chat) wadahBantuan.prepend(h('div', { class: 'petunjuk' }, chat));
     if (state.aiAktif) wadahBantuan.prepend(buatTombolAI());
     wadahBantuan.prepend(petunjuk.el);
   }

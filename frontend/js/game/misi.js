@@ -8,6 +8,7 @@ import { Petunjuk, UmpanBalik } from '../ui/umpan.js';
 import { catatProgres, state, zonaTerbuka } from '../state.js';
 import { PESAN_KUNCI } from '../teks.js';
 import { SolverLangkah } from './langkah.js';
+import { tombolChat } from '../ui/chat.js';
 
 export async function layarDaftarMisi() {
   if (!zonaTerbuka('misi')) return h('div', { class: 'layar' }, h('p', {}, PESAN_KUNCI));
@@ -200,6 +201,8 @@ function BagianInteraktif(misi, tahap, bagianIdx, b, catatan, itemLog, onBenar) 
     pertanyaan, isi, umpan.el,
     butuhTombol ? h('div', { class: 'aksi' }, h('button', { type: 'button', class: 'btn btn-utama tombol-periksa', onclick: () => periksa() }, 'Periksa')) : null,
     petunjuk.el,
+    h('div', { class: 'petunjuk' },
+      tombolChat(() => ({ jenis: 'misi', misi_id: misi.id, tahap: tahap.no, bagian: bagianIdx, judul: misi.judul }))),
   );
   return el;
 }
