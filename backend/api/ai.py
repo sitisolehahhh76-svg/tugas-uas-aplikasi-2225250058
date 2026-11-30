@@ -25,7 +25,9 @@ from . import body, gagal, ok
 bp = Blueprint("ai", __name__, url_prefix="/api/ai")
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-MODEL_CADANGAN = ("gemini-flash-latest", "gemini-2.5-flash")
+# Urutan dicoba: yang ringan & cepat dulu. Model yang sibuk (503), hilang (404), atau terlalu
+# lambat dilewati otomatis. (Nov 2026: gemini-2.5-flash sudah tidak tersedia untuk pengguna baru.)
+MODEL_CADANGAN = ("gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.8-flash")
 
 INSTRUKSI = (
     "Kamu adalah guru matematika SMP yang sabar. Jelaskan dalam bahasa Indonesia sederhana, "
@@ -62,7 +64,7 @@ def panggil_gemini(prompt: str) -> str:
             headers={"Content-Type": "application/json", "x-goog-api-key": kunci_gemini()},
         )
         try:
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with urllib.request.urlopen(req, timeout=12) as r:
                 hasil = json.load(r)
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -71,10 +73,11 @@ def panggil_gemini(prompt: str) -> str:
                 raise RuntimeError("Kuota gratis Gemini hari ini sudah habis. Pakai tombol Petunjuk dulu, ya.") from e
             if e.code in (400, 401, 403):
                 raise RuntimeError("API key Gemini tidak valid. Hubungi gurumu.") from e
-            galat_terakhir = f"Gemini sedang bermasalah (kode {e.code})."
-            continue
-        except (urllib.error.URLError, TimeoutError) as e:
-            raise RuntimeError("Tidak bisa terhubung ke Gemini. Coba lagi sebentar.") from e
+            galat_terakhir = "Gemini sedang sibuk. Coba lagi sebentar, atau pakai tombol Petunjuk."
+            continue  # 503 sibuk / 5xx lain → coba model berikutnya
+        except (urllib.error.URLError, TimeoutError, OSError):
+            galat_terakhir = "Gemini terlalu lama menjawab. Coba lagi sebentar, atau pakai tombol Petunjuk."
+            continue  # lambat / putus → coba model berikutnya
         bagian = (hasil.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
         teks = " ".join(p.get("text", "") for p in bagian).strip()
         if teks:
