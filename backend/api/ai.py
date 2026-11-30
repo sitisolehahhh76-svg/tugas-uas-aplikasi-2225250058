@@ -79,11 +79,6 @@ def _model() -> list[str]:
     return [pilihan] if pilihan else list(MODEL_CADANGAN)
 
 
-def model_utama() -> str:
-    """Model Gemini yang dicoba pertama (ditampilkan di halaman Tentang Aplikasi)."""
-    return _model()[0]
-
-
 # ---------------------------------------------------------------- panggilan Gemini
 
 def _kirim(isi: dict) -> str:

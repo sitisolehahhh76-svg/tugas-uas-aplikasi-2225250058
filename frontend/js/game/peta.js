@@ -2,7 +2,7 @@
 import { post } from '../api.js';
 import { angkaSkor, bintang, h } from '../ui/dom.js';
 import { bintangLevel, levelSelesai, selesai, state, zonaTerbuka } from '../state.js';
-import { CHAT, LENCANA_IKON, TENTANG, ZONA } from '../teks.js';
+import { CHAT, LENCANA_IKON, ZONA } from '../teks.js';
 import { bukaChat } from '../ui/chat.js';
 
 function statusZona(z) {
@@ -33,9 +33,7 @@ export async function layarPeta() {
       h('span', { class: 'nomor', 'aria-hidden': 'true' }, '💬'),
       h('span', { class: 'isi' }, h('span', { class: 'nama' }, CHAT.kartuJudul), h('span', { class: 'sub' }, CHAT.kartuSub)),
       h('span', { class: 'status' }, 'Tanya →')) : null,
-    h('div', { class: 'aksi' },
-      h('a', { class: 'btn', href: '#/rapor' }, '📊 Rapor & lencana'),
-      h('a', { class: 'btn', href: '#/tentang' }, TENTANG.tautan)),
+    h('div', { class: 'aksi' }, h('a', { class: 'btn', href: '#/rapor' }, '📊 Rapor & lencana')),
   );
 }
 

@@ -126,24 +126,9 @@ def test_api_key(tmp_path):
     assert cfg.mimetype == "text/javascript" and 'API_KEY = "kunci-rahasia-123"' in cfg.get_data(as_text=True)
 
 
-def test_info_api_key_disamarkan(tmp_path, monkeypatch):
-    """Halaman Tentang: status aktif + 4 karakter terakhir saja, isi key tidak pernah dikirim."""
-    monkeypatch.setenv("GEMINI_API_KEY", "AQ.contohKunciGeminiPanjang1234WXYZ")
-    app = create_app({"DATABASE": str(tmp_path / "i.sqlite"), "API_KEY": "kunci-rahasia-123"})
-    c = app.test_client()
-    assert c.get("/api/info").status_code == 401  # tetap dilindungi API key
-    r = c.get("/api/info", headers={"X-API-Key": "kunci-rahasia-123"})
-    d = r.get_json()["data"]
-    assert d["api_key_aplikasi"] == {"aktif": True, "akhir": "…-123"}
-    assert d["gemini"]["aktif"] is True and d["gemini"]["akhir"] == "…WXYZ" and d["gemini"]["model"]
-    teks = r.get_data(as_text=True)
-    assert "kunci-rahasia" not in teks and "contohKunci" not in teks
-
-
-def test_info_tanpa_key(client):
-    d = client.get("/api/info").get_json()["data"]
-    assert d["api_key_aplikasi"] == {"aktif": False, "akhir": None}
-    assert d["gemini"] == {"aktif": False, "akhir": None, "model": None}
+def test_halaman_info_api_key_sudah_dihapus(client):
+    """Halaman "Tentang aplikasi & API key" dihapus atas permintaan pemilik; endpoint-nya ikut hilang."""
+    assert client.get("/api/info").status_code == 404
 
 
 def test_tanpa_api_key_terbuka(client):

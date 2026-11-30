@@ -316,17 +316,6 @@ td.angka, th.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .lencana .ikon { flex: none; width: 2.6rem; text-align: center; font-size: 1.3rem; white-space: nowrap; font-weight: 700; color: var(--bintang); }
 .lencana.belum { opacity: 0.5; }
 
-/* ---------- tentang aplikasi: status API key ---------- */
-.baris-status {
-  display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
-  padding: 12px 0; border-bottom: 1px solid var(--garis);
-}
-.baris-status .label-status { font-weight: 700; }
-.baris-status small { grid-column: 1 / -1; overflow-wrap: anywhere; }
-.status-aktif { color: var(--benar); font-weight: 700; white-space: nowrap; }
-.status-mati { color: var(--teks-lemah); font-weight: 700; white-space: nowrap; }
-.tautan-tentang { display: block; text-align: center; margin-top: 16px; color: var(--aksen); }
-
 /* ---------- Pembimbing AI (chat) ---------- */
 .chat-panel {
   position: fixed; inset: 0; z-index: 50;

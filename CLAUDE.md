@@ -54,7 +54,6 @@ frontend/                 # semua path RELATIF (GitHub Pages berjalan di subfold
            chat.js (Pembimbing AI "Kak Runtut": panel chat; reset saat siswa keluar)
     game/  contoh.js (worked example)  langkah.js (pengerjaan mandiri)  latihan.js  misi.js
            aturan.js  pemanasan.js  peta.js (peta & rapor)  peneliti.js
-           tentang.js (#/tentang: teknologi & status API key — isi key tidak pernah ditampilkan)
 deploy/                   # build_pages.py (situs statis), pythonanywhere_wsgi.py
 .github/workflows/pages.yml   # tes + https://tugas-uas-aplikasi-2225250058.vercel.app/terbitkan ke GitHub Pages saat push ke main
 app.py                    # titik masuk Vercel
