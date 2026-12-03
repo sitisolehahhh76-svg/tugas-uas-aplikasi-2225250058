@@ -4,6 +4,7 @@ import { h, kosongkan } from '../ui/dom.js';
 import { renderEkspresi } from '../ui/ekspresi.js';
 import { catatProgres } from '../state.js';
 import { ContohLangkah } from './contoh.js';
+import { chipFase, faseDari } from '../ui/fase.js';
 
 export async function layarAturan() {
   const kartu = await get('/aturan');
@@ -32,6 +33,7 @@ export async function layarAturan() {
     kosongkan(root,
       h('p', { class: 'label-tahap' }, `Kartu ${k + 1} dari ${kartu.length}`),
       h('h1', {}, a.judul),
+      chipFase(faseDari('zona', 'aturan')),
       renderEkspresi(a.token),
       h('div', { class: 'alasan' }, h('strong', {}, 'Kenapa begitu? '), a.kenapa),
       wadahContoh,

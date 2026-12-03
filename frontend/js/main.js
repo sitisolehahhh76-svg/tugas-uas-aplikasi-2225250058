@@ -37,6 +37,7 @@ async function masukDengan(kode) {
   state.lencana = d.lencana;
   state.latihan = await get('/latihan');
   try { state.aiAktif = (await get('/ai/status')).aktif; } catch { state.aiAktif = false; }
+  try { state.rmt = await get('/rmt'); } catch { state.rmt = null; }
   simpanKode(d.kode);
   simpanProgresLokal();
   kirimLog();

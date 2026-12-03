@@ -6,7 +6,8 @@ export const state = {
   bukaSemua: false,
   lencana: [],
   latihan: null, // daftar level dari /api/latihan
-  aiAktif: false, // tombol "Jelaskan dengan cara lain" (Gemini) tampil bila server punya GEMINI_API_KEY
+  aiAktif: false, // Pembimbing AI & "Jelaskan dengan cara lain" tampil bila server punya key DeepSeek/Gemini
+  rmt: null, // model Rigorous Mathematical Thinking dari /api/rmt (label fase di layar)
 };
 
 const KUNCI_KODE = 'hr_kode';

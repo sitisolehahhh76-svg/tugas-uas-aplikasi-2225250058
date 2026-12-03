@@ -126,6 +126,14 @@ def test_api_key(tmp_path):
     assert cfg.mimetype == "text/javascript" and 'API_KEY = "kunci-rahasia-123"' in cfg.get_data(as_text=True)
 
 
+def test_rekap_beban_kognitif_dan_tanya_ai(client):
+    entri = [{"jenis": "beban_kognitif", "isi": "3"}, {"jenis": "beban_kognitif", "isi": "1"},
+             {"jenis": "chat_tanya", "isi": "kenapa kali dulu?"}]
+    data(client.post("/api/log", json={"kode": "S40", "entri": entri}))
+    baris = next(r for r in data(client.get("/api/peneliti/rekap?pin=9999")) if r["kode"] == "S40")
+    assert baris["beban_rata"] == 2.0 and baris["tanya_ai"] == 1
+
+
 def test_halaman_info_api_key_sudah_dihapus(client):
     """Halaman "Tentang aplikasi & API key" dihapus atas permintaan pemilik; endpoint-nya ikut hilang."""
     assert client.get("/api/info").status_code == 404

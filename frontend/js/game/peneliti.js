@@ -18,6 +18,7 @@ async function unduh(path, nama) {
 const KOLOM = [
   ['kode', 'Kode'], ['item_selesai', 'Item selesai'], ['bintang', 'Bintang'], ['skor_misi', 'Skor misi'],
   ['kesalahan', 'Percobaan salah'], ['petunjuk', 'Petunjuk dibuka'], ['ulangi', 'Ulangi penjelasan'], ['cek_ulang', 'Cek ulang'],
+  ['tanya_ai', 'Tanya Pembimbing AI'], ['beban_rata', 'Beban kognitif (1 ringan–3 berat)'],
 ];
 
 export async function layarPeneliti() {

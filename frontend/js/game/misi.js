@@ -9,6 +9,8 @@ import { catatProgres, state, zonaTerbuka } from '../state.js';
 import { PESAN_KUNCI } from '../teks.js';
 import { SolverLangkah } from './langkah.js';
 import { tombolChat } from '../ui/chat.js';
+import { LaporBeban } from '../ui/beban.js';
+import { chipFase, faseDari } from '../ui/fase.js';
 
 export async function layarDaftarMisi() {
   if (!zonaTerbuka('misi')) return h('div', { class: 'layar' }, h('p', {}, PESAN_KUNCI));
@@ -56,7 +58,8 @@ export async function layarMisi(misiId) {
     const kepala = h('div', {},
       h('p', { class: 'label-tahap' }, `${misi.judul} · Tahap ${tahap.no} dari ${misi.tahap.length}`),
       kemajuan,
-      h('h1', {}, tahap.judul));
+      h('h1', {}, tahap.judul),
+      chipFase(faseDari('tipe_bagian_misi', b.tipe)));
 
     const lanjut = () => {
       if (pos < urutan.length - 1) { pos += 1; render(); window.scrollTo({ top: 0 }); } else selesai();
@@ -100,6 +103,10 @@ export async function layarMisi(misiId) {
           h('tbody', {}, r.per_tahap.map((t) => h('tr', {},
             h('td', {}, `${t.no}. ${t.judul}`),
             h('td', { class: 'angka' }, `${angkaSkor(t.skor)} / ${t.skor_maks}`)))))),
+        LaporBeban({
+          item: misi.id,
+          ambilKonteks: () => ({ jenis: 'misi', misi_id: misi.id, tahap: 1, bagian: 0, judul: misi.judul }),
+        }),
         h('div', { class: 'aksi' },
           h('a', { class: 'btn btn-utama', href: '#/misi' }, 'Daftar misi'),
           h('a', { class: 'btn', href: '#/rapor' }, 'Lihat rapor'),
@@ -119,6 +126,8 @@ function BagianInteraktif(misi, tahap, bagianIdx, b, catatan, itemLog, onBenar) 
   const el = h('div');
   const umpan = UmpanBalik();
   let percobaan = 0;
+  let salahDiSini = 0; // dikirim ke Pembimbing AI untuk memilih tingkat bantuan
+  let diagnosisTerakhir = null;
   let tuntas = false;
   let sibuk = false;
   let ambilJawaban = () => null;
@@ -144,6 +153,7 @@ function BagianInteraktif(misi, tahap, bagianIdx, b, catatan, itemLog, onBenar) 
       const d = await post(`/misi/${misi.id}/cek`, { tahap: tahap.no, bagian: bagianIdx, jawaban, percobaan });
       catat({ item: itemLog, langkah: percobaan, jenis: 'misi_cek', isi: JSON.stringify(jawaban).slice(0, 180), benar: d.benar, diagnosis: d.diagnosis });
       if (percobaan === 1) catatan.skor_awal = d.skor;
+      if (!d.benar) { salahDiSini += 1; diagnosisTerakhir = d.diagnosis || null; }
       const pembahasan = d.pembahasan ? h('span', { class: 'pembahasan' }, h('strong', {}, 'Pembahasan: '), d.pembahasan) : null;
       umpan.tampil(d.benar, d.pesan, pembahasan);
       if (d.benar || d.pembahasan) {
@@ -202,7 +212,10 @@ function BagianInteraktif(misi, tahap, bagianIdx, b, catatan, itemLog, onBenar) 
     butuhTombol ? h('div', { class: 'aksi' }, h('button', { type: 'button', class: 'btn btn-utama tombol-periksa', onclick: () => periksa() }, 'Periksa')) : null,
     petunjuk.el,
     h('div', { class: 'petunjuk' },
-      tombolChat(() => ({ jenis: 'misi', misi_id: misi.id, tahap: tahap.no, bagian: bagianIdx, judul: misi.judul }))),
+      tombolChat(() => ({
+        jenis: 'misi', misi_id: misi.id, tahap: tahap.no, bagian: bagianIdx, judul: misi.judul,
+        salah: salahDiSini, diagnosis: diagnosisTerakhir, petunjuk: catatan.petunjuk_maks,
+      }))),
   );
   return el;
 }

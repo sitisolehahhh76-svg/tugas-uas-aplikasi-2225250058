@@ -169,7 +169,10 @@ def rekap() -> list[dict]:
                   (SELECT COUNT(*) FROM log l WHERE l.siswa_id = s.id AND l.benar = 0) AS kesalahan,
                   (SELECT COUNT(*) FROM log l WHERE l.siswa_id = s.id AND l.jenis = 'petunjuk') AS petunjuk,
                   (SELECT COUNT(*) FROM log l WHERE l.siswa_id = s.id AND l.jenis = 'ulangi') AS ulangi,
-                  (SELECT COUNT(*) FROM log l WHERE l.siswa_id = s.id AND l.jenis = 'cek_ulang') AS cek_ulang
+                  (SELECT COUNT(*) FROM log l WHERE l.siswa_id = s.id AND l.jenis = 'cek_ulang') AS cek_ulang,
+                  (SELECT COUNT(*) FROM log l WHERE l.siswa_id = s.id AND l.jenis = 'chat_tanya') AS tanya_ai,
+                  (SELECT ROUND(AVG(CAST(l.isi AS REAL)), 2) FROM log l
+                     WHERE l.siswa_id = s.id AND l.jenis = 'beban_kognitif') AS beban_rata
            FROM siswa s ORDER BY s.kode"""
     ).fetchall()
     hasil = [dict(r) for r in rows]

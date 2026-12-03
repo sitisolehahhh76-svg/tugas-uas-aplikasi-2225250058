@@ -5,6 +5,7 @@ import { teksDari } from '../ui/ekspresi.js';
 import { inputAngka } from '../ui/angka.js';
 import { UmpanBalik } from '../ui/umpan.js';
 import { catatProgres } from '../state.js';
+import { chipFase, faseDari } from '../ui/fase.js';
 
 export async function layarPemanasan() {
   const soal = await get('/pemanasan');
@@ -51,6 +52,7 @@ export async function layarPemanasan() {
     kosongkan(root,
       h('p', { class: 'label-tahap' }, `Soal ${k + 1} dari ${soal.length}`),
       h('h1', {}, 'Pemanasan × dan ÷'),
+      chipFase(faseDari('zona', 'pemanasan')),
       h('div', { class: 'baris-jawab' }, h('span', {}, `${s.ekspresi} =`), input),
       umpan.el, aksi);
     requestAnimationFrame(() => input.focus());

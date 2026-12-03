@@ -27,6 +27,7 @@ export function SolverLangkah({ token, item, maksLangkah = Infinity, riwayatAwal
   let tandaiSalah = null;
   let langkahKe = 0;
   let salahLangkahIni = 0;
+  let diagnosisTerakhir = null; // jenis kesalahan terakhir → Pembimbing AI (temuan wawancara IL01–IL05)
   let benarPertama = 0;
   let kesalahan = 0;
   let petunjukMaks = 0;
@@ -91,6 +92,7 @@ export function SolverLangkah({ token, item, maksLangkah = Infinity, riwayatAwal
   function salah(d, diagnosisIdx = null) {
     kesalahan += 1;
     salahLangkahIni += 1;
+    diagnosisTerakhir = d.diagnosis || null;
     tandaiSalah = diagnosisIdx;
     umpan.tampil(false, d.pesan);
     if (salahLangkahIni >= 3) tawarkanContohMirip();
@@ -137,6 +139,7 @@ export function SolverLangkah({ token, item, maksLangkah = Infinity, riwayatAwal
       tok = d.sesudah;
       langkahKe += 1;
       salahLangkahIni = 0;
+      diagnosisTerakhir = null;
       fase = 'pilih'; rentang = null; opIdx = null; tandaiSalah = null; sorotPetunjuk = null;
       wadahBantuan.replaceChildren();
       petunjuk = buatPetunjuk();
@@ -189,7 +192,12 @@ export function SolverLangkah({ token, item, maksLangkah = Infinity, riwayatAwal
 
   function pasangBantuan() {
     // urutan tampil: Petunjuk → Jelaskan dengan cara lain → Tanya Pembimbing AI
-    const chat = tombolChat(() => ({ jenis: 'langkah', ekspresi: teksDari(tok) }));
+    // konteks dibaca setiap kali siswa bertanya → fase RMT (pilih = merencanakan, jawab = menerapkan)
+    // dan tingkat bantuan (jumlah salah, jenis kesalahan, petunjuk yang sudah dibuka)
+    const chat = tombolChat(() => ({
+      jenis: 'langkah', ekspresi: teksDari(tok), langkah: fase,
+      salah: salahLangkahIni, diagnosis: diagnosisTerakhir, petunjuk: petunjuk.level,
+    }));
     if (chat) wadahBantuan.prepend(h('div', { class: 'petunjuk' }, chat));
     if (state.aiAktif) wadahBantuan.prepend(buatTombolAI());
     wadahBantuan.prepend(petunjuk.el);

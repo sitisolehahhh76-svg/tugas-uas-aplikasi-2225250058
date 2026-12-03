@@ -4,6 +4,8 @@ import { catat, get, kirimProgres, post } from '../api.js';
 import { bintang, h, kosongkan } from '../ui/dom.js';
 import { renderEkspresi, teksDari } from '../ui/ekspresi.js';
 import { UmpanBalik } from '../ui/umpan.js';
+import { LaporBeban } from '../ui/beban.js';
+import { chipFase, faseDari } from '../ui/fase.js';
 import { catatProgres, level as cariLevel, soalTerbuka, state, zonaTerbuka } from '../state.js';
 import { ALASAN_PILIH, MODE_LABEL, PESAN_KUNCI } from '../teks.js';
 import { ContohLangkah } from './contoh.js';
@@ -48,7 +50,8 @@ export async function layarSoal(soalId) {
 
   const judul = h('div', {},
     h('p', { class: 'label-tahap' }, `${lv.nama} · Soal ${i + 1} dari ${lv.soal.length}`),
-    h('h1', {}, MODE_LABEL[soal.mode]));
+    h('h1', {}, MODE_LABEL[soal.mode]),
+    chipFase(faseDari('mode_latihan', soal.mode)));
   const badan = h('div');
   root.append(judul, badan);
 
@@ -157,6 +160,11 @@ async function tampilHasil(root, { lv, soal, i }, hasil) {
     h('p', { style: 'text-align:center' }, pesan),
     hasil.kesalahan ? h('p', { class: 'keterangan', style: 'text-align:center' }, `Percobaan yang belum tepat: ${hasil.kesalahan}. Tidak apa-apa — dari situ kita belajar.`) : null,
   );
+  // laporan beban kognitif (dicatat untuk penelitian; "berat" → tawarkan Pembimbing AI)
+  badan.append(LaporBeban({
+    item: soal.id,
+    ambilKonteks: soal.ekspresi ? () => ({ jenis: 'langkah', ekspresi: soal.ekspresi, langkah: 'pilih' }) : null,
+  }));
   const wadahExtra = h('div');
   badan.append(wadahExtra);
 
