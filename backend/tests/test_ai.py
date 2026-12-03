@@ -116,7 +116,7 @@ def test_chat_langkah_awal_orientasi_dan_jawaban_disensor(client, monkeypatch):
     d = _chat(client, _siswa("aku bingung"), {"jenis": "langkah", "ekspresi": "12 + 6 × 3", "langkah": "pilih"}).get_json()["data"]
     assert "18" not in d["teks"] and "30" not in d["teks"] and "**" not in d["teks"]
     assert "6 × 3" in d["teks"] and "• " in d["teks"]
-    assert d["fase"] == {"no": 2, "nama": "Konstruksi Konsep", "singkat": "Merencanakan"}
+    assert d["fase"] == {"no": 2, "nama": "Pengembangan Konten sebagai Proses", "singkat": "Merencanakan"}
     assert d["tingkat"] == {"no": 1, "nama": "Orientasi"}
     assert "langkah yang benar berikutnya: 6 × 3" in tangkap["instruksi"]
 

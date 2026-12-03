@@ -61,7 +61,7 @@ DS01 contoh langkah satu-satu, jangan langsung jawaban · DS02 latihan mudah →
 | FR-17 | Halaman peneliti/guru: rekap per kode siswa + ekspor CSV | Matriks uji | Sedang |
 | FR-18 | Pre-test & post-test singkat (opsional) untuk membandingkan sebelum/sesudah | Matriks uji (EL04/GL03) | Sedang |
 | FR-19 | Pembimbing AI ("Kak Runtut", API DeepSeek; Gemini cadangan): siswa bertanya bebas saat kesulitan; dibimbing dengan petunjuk kecil & pertanyaan pancingan tanpa diberi jawaban; konteks soal otomatis | GL03, GL04, DS01, EL05 | Wajib |
-| FR-20 | Model Rigorous Mathematical Thinking: setiap aktivitas & Pembimbing AI mengikuti 3 fase (Pengembangan Fungsi Kognitif, Konstruksi Konsep, Praktik Kognitif-Konseptual); AI berperan sebagai mediator | Arahan dosen; IL01–IL04 | Wajib |
+| FR-20 | Model Rigorous Mathematical Thinking: setiap aktivitas & Pembimbing AI mengikuti 3 fase (Pengembangan Kognitif, Pengembangan Konten sebagai Proses, Praktik Kognitif-Konseptual); AI berperan sebagai mediator | Arahan dosen; IL01–IL04 | Wajib |
 | FR-21 | Pengelolaan cognitive load oleh Pembimbing AI: bantuan bertingkat (Orientasi/Fokus/Contoh mirip) sesuai jumlah salah, jenis kesalahan (IL01–IL05), petunjuk dibuka, dan perasaan siswa; laporan beban kognitif setelah soal & misi | IL, EL, GL, GL03 | Wajib |
 
 Rincian penerapan FR-19–FR-21: [RMT_COGNITIVE_LOAD.md](RMT_COGNITIVE_LOAD.md).

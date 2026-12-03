@@ -25,13 +25,15 @@ Dalam RMT, guru berperan sebagai **mediator** yang membantu siswa membangun fung
 konsep memakai **alat psikologis** (simbol, aturan, diagram). Di aplikasi ini, peran mediator dijalankan
 oleh alur aktivitas dan oleh **Pembimbing AI "Kak Runtut"**.
 
+Nama fase mengikuti istilah asli Kinard & Kozulin: *Cognitive Development* (Pengembangan Kognitif), *Content-as-Process Development* (Pengembangan Konten sebagai Proses), dan *Cognitive Conceptual Practice* (Praktik Kognitif-Konseptual).
+
 | Fase RMT | Tujuan | Fungsi kognitif | Aktivitas di aplikasi | Peran Pembimbing AI |
 |---|---|---|---|---|
-| **1. Pengembangan Fungsi Kognitif** (Memahami) | Mengamati dengan teliti, memberi label pada informasi, mencari informasi secara sistematis, menentukan yang ditanyakan | pengamatan teliti, pelabelan, pencarian sistematis, menentukan tujuan | Kartu Aturan, Pemanasan × ÷, Misi tahap *pilih info* & *apa yang ditanyakan* | Membuka dengan: *"Informasi apa saja yang kamu temukan, dan apa yang ditanyakan?"* |
-| **2. Konstruksi Konsep** (Merencanakan) | Membandingkan, menghubungkan, merencanakan: memilih operasi & urutannya, menyusun kalimat matematika | membandingkan, menghubungkan, merencanakan, memilih strategi | Tonton contoh, Pilih langkah pertama, Lengkapi contoh, memilih operasi di setiap langkah, Misi tahap *susun model* & *temukan kesalahan* | *"Bagian mana yang dikerjakan lebih dulu, dan apa alasannya?"* |
+| **1. Pengembangan Kognitif** (Memahami) | Mengamati dengan teliti, memberi label pada informasi, mencari informasi secara sistematis, menentukan yang ditanyakan | pengamatan teliti, pelabelan, pencarian sistematis, menentukan tujuan | Kartu Aturan, Pemanasan × ÷, Misi tahap *pilih info* & *apa yang ditanyakan* | Membuka dengan: *"Informasi apa saja yang kamu temukan, dan apa yang ditanyakan?"* |
+| **2. Pengembangan Konten sebagai Proses** (Merencanakan) | Membandingkan, menghubungkan, merencanakan: memilih operasi & urutannya, menyusun kalimat matematika | membandingkan, menghubungkan, merencanakan, memilih strategi | Tonton contoh, Pilih langkah pertama, Lengkapi contoh, memilih operasi di setiap langkah, Misi tahap *susun model* & *temukan kesalahan* | *"Bagian mana yang dikerjakan lebih dulu, dan apa alasannya?"* |
 | **3. Praktik Kognitif-Konseptual** (Menerapkan & memeriksa) | Menerapkan rencana langkah demi langkah, memeriksa kewajaran, menjelaskan alasan, memakai cara yang sama di soal lain | mengerjakan bertahap, memeriksa ulang, menjelaskan, transfer | Kerjakan sendiri, menghitung hasil tiap langkah, Cek ulang, Soal sejenis, Misi tahap *hitung/isian/keputusan/alasan* | *"Ceritakan langkah yang sedang kamu kerjakan atau bagian yang membuatmu ragu."* |
 
-Fase tampil sebagai label kecil (mis. **"Fase 2 RMT · Konstruksi Konsep"**) di setiap aktivitas dan
+Fase tampil sebagai label kecil (mis. **"Fase 2 RMT · Pengembangan Konten sebagai Proses"**) di setiap aktivitas dan
 di kepala panel Pembimbing AI. Fase dipilih otomatis oleh server dari aktivitas siswa
 ([backend/pedagogi.py](../backend/pedagogi.py) `fase_untuk`).
 

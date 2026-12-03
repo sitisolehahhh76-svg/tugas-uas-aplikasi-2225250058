@@ -8,9 +8,9 @@ export function faseDari(peta, kunci) {
   return state.rmt?.pemetaan?.[peta]?.[kunci] ?? null;
 }
 
-/** Chip kecil "Fase 2 RMT · Konstruksi Konsep" (null bila data RMT belum ada). */
+/** Chip kecil "Fase 2 RMT · Pengembangan Konten sebagai Proses" (null bila data RMT belum ada). */
 export function chipFase(no) {
   const f = state.rmt?.fase?.find((x) => x.no === no);
   if (!f) return null;
-  return h('p', { class: 'chip-fase', title: f.tujuan }, `Fase ${f.no} RMT · ${f.nama}`);
+  return h('p', { class: 'chip-fase', title: `${f.nama_asli ? f.nama_asli + ' — ' : ''}${f.tujuan}` }, `Fase ${f.no} RMT · ${f.nama}`);
 }

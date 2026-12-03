@@ -9,7 +9,7 @@ from backend.engine.checker import PESAN
 def test_rmt_json_sehat():
     assert pedagogi.validasi() == []
     assert [f["nama"] for f in pedagogi.rmt()["fase"]] == [
-        "Pengembangan Fungsi Kognitif", "Konstruksi Konsep", "Praktik Kognitif-Konseptual"]
+        "Pengembangan Kognitif", "Pengembangan Konten sebagai Proses", "Praktik Kognitif-Konseptual"]
 
 
 def test_semua_diagnosis_punya_pemetaan_kesulitan():
@@ -54,9 +54,9 @@ def test_instruksi_memuat_rmt_beban_kognitif_dan_situasi():
         fase_rmt=pedagogi.fase_untuk(k), tingkat=pedagogi.tingkat_bantuan(k), konteks=k,
         fakta=["(24 − 8) ÷ 4 + 5 → langkah yang benar berikutnya: 24 − 8"],
         contoh_mirip="(30 − 6) ÷ 3 + 2 → …")
-    for wajib in ("MEDIATOR", "Rigorous Mathematical Thinking", "Pengembangan Fungsi Kognitif",
+    for wajib in ("MEDIATOR", "Rigorous Mathematical Thinking", "Pengembangan Kognitif",
                   "Beban intrinsik", "Beban ekstrinsik", "Beban germane",
-                  "Fase RMT saat ini: 2. Konstruksi Konsep", "Tingkat bantuan: 3 (Contoh mirip)",
+                  "Fase RMT saat ini: 2. Pengembangan Konten sebagai Proses", "Tingkat bantuan: 3 (Contoh mirip)",
                   "IL02", "MASIH BINGUNG", "FAKTA DARI APLIKASI", "CONTOH MIRIP",
                   "Jangan pernah memberi jawaban akhir"):
         assert wajib in ins, wajib
@@ -70,4 +70,5 @@ def test_instruksi_umum_tanpa_konteks():
 def test_data_publik_tanpa_isi_internal():
     d = pedagogi.publik()
     assert len(d["fase"]) == 3 and "pemetaan" in d
+    assert d["fase"][1]["nama_asli"] == "Content-as-Process Development"
     assert "pembuka" not in d["fase"][0] and "kesulitan" not in d

@@ -1,7 +1,7 @@
 """Pedagogi Pembimbing AI: model RMT + pengelolaan Cognitive Load.
 
 - RMT (Rigorous Mathematical Thinking, Kinard & Kozulin): AI berperan sebagai MEDIATOR proses
-  berpikir dalam 3 fase (Pengembangan Fungsi Kognitif → Konstruksi Konsep → Praktik
+  berpikir dalam 3 fase (Pengembangan Kognitif → Pengembangan Konten sebagai Proses → Praktik
   Kognitif-Konseptual). Fase ditentukan dari aktivitas yang sedang dikerjakan siswa.
 - Cognitive Load: tingkat bantuan (Orientasi → Fokus → Contoh mirip) dipilih dari kesulitan
   nyata siswa (jumlah salah, petunjuk yang dibuka, perasaan siswa), dan jenis kesalahan dipetakan
@@ -73,7 +73,8 @@ def instruksi_pembimbing(*, fase_rmt: dict | None, tingkat: dict, konteks: dict,
                          fakta: list[str], contoh_mirip: str | None = None) -> str:
     """Instruksi sistem untuk AI: peran mediator RMT + aturan beban kognitif + situasi siswa."""
     data = rmt()
-    daftar_fase = "\n".join(f"{f['no']}. {f['nama']} ({f['singkat']}): {f['tujuan']}" for f in data["fase"])
+    daftar_fase = "\n".join(
+        f"{f['no']}. {f['nama']} ({f['nama_asli']}; {f['singkat']}): {f['tujuan']}" for f in data["fase"])
     mediator = "\n".join(f"- {m}" for m in data["peran_mediator"])
     bagian = [
         "Kamu adalah \"Kak Runtut\", Pembimbing AI di aplikasi HitungRuntut untuk siswa SMP kelas VIII "
@@ -131,7 +132,7 @@ def publik() -> dict:
     data = rmt()
     return {
         "nama_model": data["nama_model"],
-        "fase": [{k: f[k] for k in ("no", "nama", "singkat", "tujuan")} for f in data["fase"]],
+        "fase": [{k: f[k] for k in ("no", "nama", "nama_asli", "singkat", "tujuan")} for f in data["fase"]],
         "pemetaan": data["pemetaan"],
     }
 
