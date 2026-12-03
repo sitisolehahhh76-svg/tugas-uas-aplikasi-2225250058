@@ -78,7 +78,10 @@ pytest
 - Kartu aturan + alasan, contoh bertahap dengan tombol "Ulangi penjelasan"
 - Latihan 3 level × 6 soal: contoh → pilih langkah pertama → lengkapi → mandiri; soal sejenis tanpa batas; cek ulang
 - Petunjuk 3 tingkat yang tidak pernah memberi jawaban akhir; contoh soal mirip setelah 3× salah
-- **Pembimbing AI "Kak Runtut"** (Gemini): siswa bertanya bebas saat kesulitan, dibimbing tanpa diberi jawaban
+- **Pembimbing AI "Kak Runtut"** (API DeepSeek, Gemini cadangan): siswa bertanya saat kesulitan; AI berperan
+  sebagai **mediator Rigorous Mathematical Thinking (RMT)** dan **mengelola cognitive load** dengan bantuan
+  bertingkat sesuai kesulitan, tanpa memberi jawaban akhir. Rincian: [docs/RMT_COGNITIVE_LOAD.md](docs/RMT_COGNITIVE_LOAD.md)
+- Label fase RMT di setiap aktivitas & laporan beban kognitif siswa setelah soal/misi
 - Tombol **🤖 Jelaskan dengan cara lain** (Gemini)
 - 4 misi literasi sesuai kisi-kisi (skor maks. 6 per misi), rapor per indikator, lencana
 - Log belajar + panel peneliti + ekspor CSV; PWA; mode gelap; tanpa timer

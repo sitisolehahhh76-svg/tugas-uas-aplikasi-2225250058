@@ -17,6 +17,10 @@ os.environ["PENELITI_PIN"] = "ganti-pin-rahasia"   # <<< GANTI: jangan 1234
 # API key aplikasi: setiap /api/... wajib membawa header X-API-Key (kosongkan untuk mematikan)
 os.environ["HR_API_KEY"] = "ganti-dengan-teks-acak"  # <<< GANTI
 
+# Pembimbing AI: DeepSeek (utama) dan/atau Gemini (cadangan) — isi minimal salah satu
+os.environ["DEEPSEEK_API_KEY"] = ""   # <<< key dari platform.deepseek.com (sk-...)
+os.environ["GEMINI_API_KEY"] = ""     # <<< key dari aistudio.google.com/apikey
+
 from backend.app import create_app  # noqa: E402
 
 application = create_app()

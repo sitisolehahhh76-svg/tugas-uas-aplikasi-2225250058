@@ -13,11 +13,15 @@ Agar API hanya bisa dipakai oleh aplikasi ini, tambahkan environment variable:
 |---|---|
 | `HR_API_KEY` | teks acak panjang, mis. `hr-7Qm2xK9pL4vT8sWz` |
 | `PENELITI_PIN` | PIN panel peneliti (bukan 1234) |
-| `GEMINI_API_KEY` | key gratis dari https://aistudio.google.com/apikey (berawalan `AIza`). Mengaktifkan tombol **🤖 Jelaskan dengan cara lain** |
+| `DEEPSEEK_API_KEY` | key dari https://platform.deepseek.com/api_keys (berawalan `sk-`). **Penyedia utama** Pembimbing AI. API DeepSeek berbayar: isi saldo di platform.deepseek.com |
+| `GEMINI_API_KEY` | key gratis dari https://aistudio.google.com/apikey. **Cadangan**: dipakai bila DeepSeek belum diisi atau gagal (mis. saldo habis) |
+| `DEEPSEEK_MODEL` *(opsional)* | bawaan `deepseek-chat` |
+| `AI_BATAS_WAKTU` *(opsional)* | total detik menunggu AI, bawaan `9` |
 
-`GEMINI_API_KEY` **jangan pernah** ditulis di kode atau GitHub, dan jangan aktifkan *billing* di Google
-agar tetap gratis. Jika kuota harian habis, tombol AI menampilkan pesan dan aplikasi tetap berjalan.
-Fitur AI tidak tersedia di GitHub Pages/Netlify (key akan terlihat publik).
+Key AI **jangan pernah** ditulis di kode frontend atau diunggah ke GitHub. Key hanya dibaca backend dari
+environment (`.env` di laptop, *Environment Variables* di Vercel). Cukup isi salah satu key AI agar
+Pembimbing AI aktif; bila keduanya diisi, DeepSeek dipakai lebih dulu. Fitur AI tidak tersedia di
+GitHub Pages/Netlify (key akan terlihat publik).
 
 - **Vercel:** Project → **Settings → Environment Variables** → tambahkan keduanya, lalu **Deployments → Redeploy**.
 - **PythonAnywhere:** di file WSGI, tambahkan `os.environ["HR_API_KEY"] = "..."`, lalu **Reload**.

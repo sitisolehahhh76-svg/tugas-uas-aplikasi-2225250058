@@ -135,23 +135,35 @@ Pembagian bagian (*bagian*) dalam satu tahap: tahap rubrik bisa terdiri dari beb
 
 Kunci jawaban **tidak pernah** dikirim ke browser sebelum siswa menjawab (mencegah mengintip lewat DevTools).
 
-### Gemini AI — "Jelaskan dengan cara lain" (`backend/api/ai.py`)
-- `GET /api/ai/status` → `{aktif}`; `POST /api/ai/jelaskan {ekspresi}` → `{teks}`.
-- Engine Python menentukan langkah yang benar dan aturannya, lalu fakta itu dikirim ke Gemini.
-  Gemini hanya menjelaskan **alasannya** dengan cara lain, maksimal 3 kalimat.
-- Hasil langkah & hasil akhir **disensor** menjadi "…" sebelum dikirim ke siswa (DS01).
-- Hanya ekspresi yang dikirim ke Google, tanpa kode siswa. Key dari environment `GEMINI_API_KEY`.
-- Memakai `urllib` (tanpa dependensi baru). Urutan model: `gemini-flash-lite-latest` →
-  `gemini-flash-latest` → `gemini-3.8-flash` (yang sibuk/hilang/lambat dilewati; total maks. 9 detik
-  agar di bawah batas fungsi Vercel). Bisa dipaksa dengan environment `GEMINI_MODEL`.
+### Penyedia AI (`backend/api/ai.py`)
+- **DeepSeek** (utama, `DEEPSEEK_API_KEY`): endpoint Chat Completions `https://api.deepseek.com/chat/completions`,
+  model `deepseek-chat` (ubah dengan `DEEPSEEK_MODEL`). Galat 401/402/429 diterjemahkan ke pesan ramah.
+- **Gemini** (cadangan, `GEMINI_API_KEY`): dipakai bila DeepSeek tidak diisi atau gagal. Urutan model
+  `gemini-flash-lite-latest` → `gemini-flash-latest` → `gemini-3.8-flash`.
+- `tanya_ai()` mencoba penyedia berurutan dalam batas waktu total `AI_BATAS_WAKTU` (bawaan 9 detik).
+- Key hanya dibaca backend dari environment; tidak pernah dikirim ke browser atau disimpan di GitHub.
+- `GET /api/ai/status` → `{aktif, penyedia}`; `POST /api/ai/jelaskan {ekspresi}` → `{teks}` (menjelaskan alasan
+  satu langkah, hasil disensor).
+- Memakai `urllib` (tanpa dependensi baru).
+
+### RMT & cognitive load (`backend/pedagogi.py`, `backend/data/rmt.json`)
+- `fase_untuk(konteks)` → fase RMT dari aktivitas (langkah pilih/jawab, tipe bagian misi).
+- `tingkat_bantuan(konteks)` → Orientasi / Fokus / Contoh mirip dari jumlah salah, petunjuk, perasaan siswa.
+- `kesulitan(konteks)` → diagnosis engine dipetakan ke temuan wawancara (IL01–IL05, EL01).
+- `instruksi_pembimbing(...)` → instruksi sistem AI: peran mediator RMT, aturan beban kognitif, situasi siswa,
+  fakta dari engine, contoh mirip (tingkat 3).
+- `GET /api/rmt` (nama fase & pemetaan untuk label di layar), `POST /api/ai/fase {konteks}` (fase + pertanyaan
+  pembuka mediasi, tanpa memanggil AI). Penjelasan lengkap: [RMT_COGNITIVE_LOAD.md](RMT_COGNITIVE_LOAD.md).
 
 ### Pembimbing AI "Kak Runtut" — chat (`POST /api/ai/chat`, `frontend/js/ui/chat.js`)
 - Siswa bertanya bebas saat kesulitan. Pintu masuk: kartu **Pembimbing AI** di Peta Belajar, ikon 💬 di
   bilah atas, dan tombol **💬 Tanya Pembimbing AI** di setiap langkah soal & tahap misi.
-- Body: `{pesan: [{peran: "siswa"|"pembimbing", teks}], konteks?}`; konteks `{jenis:"langkah", ekspresi}`
-  atau `{jenis:"misi", misi_id, tahap, bagian}` dikirim otomatis bila chat dibuka dari soal/misi.
-- Server menambahkan **fakta dari engine** ke instruksi Gemini: langkah benar berikutnya + aturannya, juga untuk
-  soal yang diketik siswa di pesannya (dideteksi `ekspresi_dalam`). Kunci jawaban misi **tidak** diberikan ke Gemini.
+- Body: `{pesan: [{peran: "siswa"|"pembimbing", teks}], konteks?}`; konteks
+  `{jenis:"langkah", ekspresi, langkah, salah, diagnosis, petunjuk, beban}` atau
+  `{jenis:"misi", misi_id, tahap, bagian, salah, diagnosis, petunjuk, beban}` dibaca setiap kali siswa bertanya.
+  Respons: `{teks, fase, tingkat, penyedia}`.
+- Server menambahkan **fakta dari engine** ke instruksi AI: langkah benar berikutnya + aturannya, juga untuk
+  soal yang diketik siswa di pesannya (dideteksi `ekspresi_dalam`). Kunci jawaban misi **tidak** diberikan ke AI.
 - **Sensor**: semua hasil langkah yang belum dikerjakan & semua angka jawaban misi diganti "…"; angka yang
   ditulis siswa sendiri atau tertulis di cerita/soal tidak disensor.
 - Riwayat maks. 10 pesan; panel melayang sehingga soal yang sedang dikerjakan tidak hilang; percakapan dihapus

@@ -32,8 +32,10 @@ backend/
   bank.py             # muat & validasi JSON soal; *_publik() membuang kunci
   db.py               # SQLite: siswa, progres, log
   api/                # blueprint: latihan.py (aturan/langkah/sejenis), misi.py, siswa.py (masuk/progres/log/rapor/peneliti),
-                      #   ai.py (Gemini: "Jelaskan dengan cara lain" + Pembimbing AI /api/ai/chat;
-                      #   fakta langkah dari engine, jawaban disensor, key dari GEMINI_API_KEY)
+                      #   ai.py (Pembimbing AI /api/ai/chat + "Jelaskan dengan cara lain"; penyedia DeepSeek
+                      #   (utama) → Gemini (cadangan); fakta langkah dari engine, jawaban disensor;
+                      #   key HANYA dari environment backend: DEEPSEEK_API_KEY / GEMINI_API_KEY)
+  pedagogi.py         # RMT (fase) + cognitive load (tingkat bantuan, kesulitan IL01–IL05) → instruksi AI
   engine/
     tokenizer.py      # "36 ÷ 6 × 2 − 3" → token
     solver.py         # langkah urutan operasi; op_sah() = semua operator yang boleh dikerjakan sekarang
@@ -43,6 +45,7 @@ backend/
   data/
     soal_latihan.json # kartu aturan + level dasar/sedang/lanjutan
     misi_literasi.json# 4 soal kisi-kisi: tahap → bagian (skor bagian dijumlah = skor tahap)
+    rmt.json          # model RMT: fase, pemetaan aktivitas→fase, tingkat bantuan, kesulitan (sesuaikan dgn ringkasan dosen)
   tests/
 frontend/                 # semua path RELATIF (GitHub Pages berjalan di subfolder)
   index.html  css/style.css  manifest.webmanifest  sw.js  icon.svg
@@ -52,6 +55,7 @@ frontend/                 # semua path RELATIF (GitHub Pages berjalan di subfold
     python-lokal.js (mode Pages: Pyodide menjalankan backend Flask yang sama di browser)
     ui/    dom.js  ekspresi.js  angka.js  umpan.js (umpan balik, petunjuk, ringkasan)
            chat.js (Pembimbing AI "Kak Runtut": panel chat; reset saat siswa keluar)
+           fase.js (label fase RMT)  beban.js (laporan beban kognitif setelah soal/misi)
     game/  contoh.js (worked example)  langkah.js (pengerjaan mandiri)  latihan.js  misi.js
            aturan.js  pemanasan.js  peta.js (peta & rapor)  peneliti.js
 deploy/                   # build_pages.py (situs statis), pythonanywhere_wsgi.py
