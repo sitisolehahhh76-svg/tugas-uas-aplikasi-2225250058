@@ -1,6 +1,6 @@
 """Fitur AI diuji tanpa internet: panggilan ke DeepSeek/Gemini diganti tiruan."""
 import io
-import json
+import re
 import urllib.error
 
 import pytest
@@ -222,3 +222,13 @@ def test_contoh_mirip_berbeda_dan_benar():
     teks = ai.contoh_mirip_langkah(ai.tokenisasi("12 + 6 × 3"))
     soal = teks.split(" → ")[0]
     assert soal != "12 + 6 × 3" and "langkah 1:" in teks and "langkah 2:" in teks
+
+
+def test_contoh_mirip_tidak_memakai_hasil_soal_siswa():
+    """Mis. soal (7 + 5) × 2: contoh mirip tidak boleh menghasilkan 12 atau 24 (akan tersensor / bocor)."""
+    token = ai.tokenisasi("(7 + 5) × 2")
+    hindari = ai.rahasia_dari(token) | {7, 5, 2}
+    for _ in range(20):
+        teks = ai.contoh_mirip_langkah(token, hindari=hindari)
+        angka_contoh = ai.angka_dalam_teks(re.sub(r"langkah \d+:", "", teks))  # abaikan nomor langkah
+        assert teks and not (angka_contoh & hindari), teks

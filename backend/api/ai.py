@@ -238,15 +238,25 @@ def ekspresi_dalam(teks: str) -> list[list[Token]]:
     return hasil[:3]
 
 
-def contoh_mirip_langkah(token: list[Token]) -> str | None:
-    """Contoh mirip (angka berbeda) lengkap dengan langkahnya — untuk tingkat bantuan 3."""
-    try:
-        baru = soal_sejenis(ke_teks(token))
-        langkah = langkah_langkah(baru)
-    except (EkspresiTidakValid, ValueError):
-        return None
-    urutan = "; ".join(f"langkah {l.no}: {l.operasi} = {format_angka(l.hasil)}" for l in langkah)
-    return f"{baru} → {urutan}"
+def contoh_mirip_langkah(token: list[Token], hindari: set[int] | None = None) -> str | None:
+    """Contoh mirip (angka berbeda) lengkap dengan langkahnya — untuk tingkat bantuan 3.
+
+    Angka di contoh tidak boleh sama dengan hasil soal siswa (`hindari`), supaya contohnya tidak
+    ikut tersensor dan tidak membocorkan jawaban.
+    """
+    hindari = hindari or set()
+    for percobaan in range(30):
+        try:
+            baru = soal_sejenis(ke_teks(token), seed=None if percobaan == 0 else percobaan * 7919)
+            langkah = langkah_langkah(baru)
+        except (EkspresiTidakValid, ValueError):
+            continue
+        angka = {l.hasil for l in langkah} | angka_dalam_teks(baru)
+        if angka & hindari:
+            continue
+        urutan = "; ".join(f"langkah {l.no}: {l.operasi} = {format_angka(l.hasil)}" for l in langkah)
+        return f"{baru} → {urutan}"
+    return None
 
 
 def buat_prompt(ekspresi: str) -> tuple[str, set[int]]:
@@ -413,7 +423,7 @@ def chat():
     tingkat = pedagogi.tingkat_bantuan(k)
     contoh = None
     if tingkat["no"] == 3 and token_soal:
-        contoh = contoh_mirip_langkah(token_soal)
+        contoh = contoh_mirip_langkah(token_soal, hindari=rahasia_dari(token_soal) | angka_dalam_teks(ke_teks(token_soal)))
     elif tingkat["no"] == 3 and k.get("jenis") == "misi":
         contoh = "Buat sendiri contoh mirip dengan cerita dan angka yang berbeda, lalu kerjakan bersama tahap yang sama."
 
