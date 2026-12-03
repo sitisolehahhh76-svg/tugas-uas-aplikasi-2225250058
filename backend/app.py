@@ -12,7 +12,7 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_from_directory
 
-from . import bank, db
+from . import bank, db, pedagogi
 from .engine import EkspresiTidakValid
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -45,9 +45,9 @@ def create_app(konfigurasi: dict | None = None) -> Flask:
     app.json.ensure_ascii = False
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
 
-    masalah = bank.validasi()
+    masalah = bank.validasi() + [f"rmt.json: {m}" for m in pedagogi.validasi()]
     if masalah:
-        raise RuntimeError("Bank soal bermasalah:\n" + "\n".join(masalah))
+        raise RuntimeError("Bank soal / model RMT bermasalah:\n" + "\n".join(masalah))
 
     db.siapkan(app)
 

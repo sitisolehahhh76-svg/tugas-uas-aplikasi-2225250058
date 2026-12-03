@@ -1,4 +1,8 @@
-"""Fitur Gemini diuji tanpa internet: panggilan ke Google diganti tiruan."""
+"""Fitur AI diuji tanpa internet: panggilan ke DeepSeek/Gemini diganti tiruan."""
+import io
+import json
+import urllib.error
+
 import pytest
 
 from backend.api import ai
@@ -10,142 +14,211 @@ def client(tmp_path):
     return create_app({"DATABASE": str(tmp_path / "ai.sqlite")}).test_client()
 
 
-def test_nonaktif_tanpa_key(client, monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    assert client.get("/api/ai/status").get_json()["data"] == {"aktif": False}
-    r = client.post("/api/ai/jelaskan", json={"ekspresi": "12 + 6 × 3"})
-    assert r.status_code == 503 and r.get_json()["ok"] is False
-
-
-def test_prompt_berisi_fakta_dari_engine():
-    prompt, rahasia = ai.buat_prompt("36 ÷ 6 × 2 − 3")
-    assert "36 ÷ 6" in prompt          # langkah benar (bukan 6 × 2)
-    assert rahasia == {12, 9}          # 6 ada di soal → tidak disensor; 12 & 9 dirahasiakan
-
-
-def test_jawaban_disensor(client, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-palsu")
+def _tiruan_tanya(monkeypatch, balasan="Coba lihat bagian itu dulu, ya. Menurutmu kenapa?"):
+    """Ganti tanya_ai; kembalikan dict berisi instruksi & pesan yang dikirim."""
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-palsu")
     tangkap = {}
 
-    def palsu(prompt):
-        tangkap["prompt"] = prompt
-        return "Kurung itu seperti kotak bekal. Jadi 24 − 8 = 16 dulu, dan hasil akhirnya 9."
+    def palsu(instruksi, pesan, suhu=0.6, maks_token=350):
+        tangkap.update(instruksi=instruksi, pesan=pesan)
+        return balasan, "deepseek"
 
-    monkeypatch.setattr(ai, "panggil_gemini", palsu)
-    assert client.get("/api/ai/status").get_json()["data"] == {"aktif": True}
+    monkeypatch.setattr(ai, "tanya_ai", palsu)
+    return tangkap
+
+
+def _chat(client, pesan, konteks=None):
+    return client.post("/api/ai/chat", json={"pesan": pesan, "konteks": konteks})
+
+
+def _siswa(teks):
+    return [{"peran": "siswa", "teks": teks}]
+
+
+# ---------------------------------------------------------------- status & penyedia
+
+def test_nonaktif_tanpa_key(client):
+    assert client.get("/api/ai/status").get_json()["data"] == {"aktif": False, "penyedia": []}
+    assert client.post("/api/ai/jelaskan", json={"ekspresi": "12 + 6 × 3"}).status_code == 503
+    assert _chat(client, _siswa("halo")).status_code == 503
+
+
+def test_urutan_penyedia(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    assert client.get("/api/ai/status").get_json()["data"]["penyedia"] == ["gemini"]
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "d")
+    assert client.get("/api/ai/status").get_json()["data"]["penyedia"] == ["deepseek", "gemini"]
+
+
+def test_batas_waktu(monkeypatch):
+    assert ai.batas_waktu() == 9.0
+    monkeypatch.setenv("AI_BATAS_WAKTU", "25")
+    assert ai.batas_waktu() == 25.0
+    monkeypatch.setenv("AI_BATAS_WAKTU", "rusak")
+    assert ai.batas_waktu() == 9.0
+
+
+# ---------------------------------------------------------------- DeepSeek (format permintaan & galat)
+
+def _http_error(url, kode):
+    return urllib.error.HTTPError(url, kode, "galat", hdrs=None, fp=io.BytesIO(b"{}"))
+
+
+def test_deepseek_format_permintaan(client, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-rahasia-123")
+    kirim = []
+
+    def palsu(url, isi, headers, timeout):
+        kirim.append((url, isi, headers, timeout))
+        return {"choices": [{"message": {"content": "Lihat isi kurungnya dulu. Apa yang kamu lihat?"}}]}
+
+    monkeypatch.setattr(ai, "_post_json", palsu)
+    r = _chat(client, _siswa("aku bingung"), {"jenis": "langkah", "ekspresi": "(7 + 5) × 2", "langkah": "pilih"})
+    d = r.get_json()["data"]
+    assert d["penyedia"] == "deepseek" and d["fase"]["no"] == 2 and d["tingkat"]["no"] == 1
+    url, isi, headers, timeout = kirim[0]
+    assert url == "https://api.deepseek.com/chat/completions"
+    assert headers["Authorization"] == "Bearer sk-rahasia-123"
+    assert isi["model"] == "deepseek-chat" and isi["stream"] is False
+    assert isi["messages"][0]["role"] == "system" and "Rigorous Mathematical Thinking" in isi["messages"][0]["content"]
+    assert isi["messages"][1:] == [{"role": "user", "content": "aku bingung"}]
+    assert timeout <= 9
+    assert "sk-rahasia-123" not in r.get_data(as_text=True)  # key tidak pernah ke browser
+
+
+def test_cadangan_gemini_bila_saldo_deepseek_habis(client, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "d")
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+
+    def palsu(url, isi, headers, timeout):
+        if "deepseek" in url:
+            raise _http_error(url, 402)
+        assert isi["contents"][-1] == {"role": "user", "parts": [{"text": "halo kak"}]}
+        return {"candidates": [{"content": {"parts": [{"text": "Halo! Bagian mana yang membingungkan?"}]}}]}
+
+    monkeypatch.setattr(ai, "_post_json", palsu)
+    d = _chat(client, _siswa("halo kak")).get_json()["data"]
+    assert d["penyedia"] == "gemini" and d["teks"].startswith("Halo")
+
+
+@pytest.mark.parametrize("kode, pesan", [(401, "tidak valid"), (402, "Saldo DeepSeek habis"), (429, "ramai")])
+def test_galat_deepseek_tanpa_cadangan(client, monkeypatch, kode, pesan):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "d")
+    monkeypatch.setattr(ai, "_post_json", lambda url, *a: (_ for _ in ()).throw(_http_error(url, kode)))
+    r = _chat(client, _siswa("halo"))
+    assert r.status_code == 502 and pesan in r.get_json()["pesan"]
+
+
+# ---------------------------------------------------------------- RMT, cognitive load & sensor
+
+def test_chat_langkah_awal_orientasi_dan_jawaban_disensor(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch, "**Coba** lihat 6 × 3 dulu.\n* Hasilnya 18\n* Jadi totalnya 30.")
+    d = _chat(client, _siswa("aku bingung"), {"jenis": "langkah", "ekspresi": "12 + 6 × 3", "langkah": "pilih"}).get_json()["data"]
+    assert "18" not in d["teks"] and "30" not in d["teks"] and "**" not in d["teks"]
+    assert "6 × 3" in d["teks"] and "• " in d["teks"]
+    assert d["fase"] == {"no": 2, "nama": "Konstruksi Konsep", "singkat": "Merencanakan"}
+    assert d["tingkat"] == {"no": 1, "nama": "Orientasi"}
+    assert "langkah yang benar berikutnya: 6 × 3" in tangkap["instruksi"]
+
+
+def test_chat_kesulitan_berulang_naik_ke_contoh_mirip(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch)
+    konteks = {"jenis": "langkah", "ekspresi": "(24 − 8) ÷ 4 + 5", "langkah": "pilih", "salah": 3, "diagnosis": "ABAIKAN_KURUNG"}
+    d = _chat(client, _siswa("salah terus"), konteks).get_json()["data"]
+    assert d["tingkat"]["no"] == 3
+    ins = tangkap["instruksi"]
+    assert "IL02" in ins and "melewatkan isi tanda kurung" in ins
+    assert "CONTOH MIRIP" in ins and "(24 − 8) ÷ 4 + 5 →" in ins  # contoh mirip dibuat engine, beda angka
+
+
+def test_chat_perasaan_siswa_mengatur_bantuan(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch)
+    d = _chat(client, _siswa("aku masih bingung banget"), {"beban": 3}).get_json()["data"]
+    assert d["tingkat"]["no"] == 3 and "MASIH BINGUNG" in tangkap["instruksi"]
+    d = _chat(client, _siswa("aku sudah paham"), {"beban": 1}).get_json()["data"]
+    assert d["tingkat"]["no"] == 1 and "SUDAH PAHAM" in tangkap["instruksi"]
+
+
+@pytest.mark.parametrize("tahap, fase", [(1, 1), (3, 2), (4, 3)])
+def test_chat_misi_mengikuti_fase_rmt(client, monkeypatch, tahap, fase):
+    tangkap = _tiruan_tanya(monkeypatch, "Botol terjual 112, untungnya 96.000. Ingat ada 24 botol per kardus.")
+    d = _chat(client, _siswa("bingung"), {"jenis": "misi", "misi_id": "misi-2", "tahap": tahap, "bagian": 0}).get_json()["data"]
+    assert d["fase"]["no"] == fase
+    assert "112" not in d["teks"] and "96.000" not in d["teks"] and "24 botol" in d["teks"]
+    assert "Bazar Air Mineral" in tangkap["instruksi"]
+    assert "(5 × 24 − 8)" not in tangkap["instruksi"]  # kunci model tidak pernah dikirim ke AI
+
+
+def test_chat_soal_di_pesan_siswa(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch, "36 ÷ 6 dulu, lalu × 2 jadi 12, hasil akhirnya 9 bukan 3.")
+    d = _chat(client, _siswa("kenapa 36 : 6 x 2 - 3 hasilnya bukan 3?")).get_json()["data"]
+    assert "langkah yang benar berikutnya: 36 ÷ 6" in tangkap["instruksi"]
+    assert "12" not in d["teks"] and "9" not in d["teks"] and "bukan 3" in d["teks"]
+
+
+def test_chat_pesan_pembuka_fase_dibawa_ke_instruksi(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch)
+    pesan = [{"peran": "pembimbing", "teks": "Informasi apa saja yang kamu temukan?"}] + _siswa("ada 5 kardus")
+    _chat(client, pesan, {"jenis": "misi", "misi_id": "misi-2", "tahap": 1, "bagian": 0})
+    assert tangkap["pesan"] == [{"role": "user", "content": "ada 5 kardus"}]
+    assert "Informasi apa saja yang kamu temukan?" in tangkap["instruksi"]
+
+
+def test_chat_riwayat_dirapikan(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch)
+    pesan = [{"peran": "siswa", "teks": f"tanya {i}"} for i in range(14)]
+    pesan += [{"peran": "bukan", "teks": "x"}, {"peran": "siswa", "teks": "  "}]
+    _chat(client, pesan)
+    assert len(tangkap["pesan"]) == 1 and tangkap["pesan"][0]["content"].count("tanya") <= 10
+
+
+@pytest.mark.parametrize("pesan", [[], "bukan daftar", [{"peran": "siswa", "teks": "a"}, {"peran": "pembimbing", "teks": "b"}]])
+def test_chat_validasi(client, monkeypatch, pesan):
+    _tiruan_tanya(monkeypatch)
+    assert _chat(client, pesan).status_code == 400
+
+
+def test_endpoint_fase(client):
+    d = client.post("/api/ai/fase", json={"konteks": {"jenis": "misi", "misi_id": "misi-1", "tahap": 1, "bagian": 0}}).get_json()["data"]
+    assert d["fase"]["no"] == 1 and d["pembuka"].startswith("Kita mulai dengan memahami")
+    d = client.post("/api/ai/fase", json={"konteks": {"jenis": "langkah", "langkah": "jawab", "salah": 1}}).get_json()["data"]
+    assert d["fase"]["no"] == 3 and d["tingkat"]["no"] == 2
+    d = client.post("/api/ai/fase", json={}).get_json()["data"]
+    assert d["fase"] is None and d["pembuka"] is None
+
+
+def test_endpoint_rmt(client):
+    d = client.get("/api/rmt").get_json()["data"]
+    assert [f["no"] for f in d["fase"]] == [1, 2, 3] and d["pemetaan"]["mode_latihan"]["mandiri"] == 3
+
+
+# ---------------------------------------------------------------- "Jelaskan dengan cara lain" & utilitas
+
+def test_jelaskan_disensor(client, monkeypatch):
+    tangkap = _tiruan_tanya(monkeypatch, "Kurung itu kotak bekal. Jadi 24 − 8 = 16 dulu, hasil akhirnya 9.")
     d = client.post("/api/ai/jelaskan", json={"ekspresi": "(24 − 8) ÷ 4 + 5"}).get_json()["data"]
-    assert "16" not in d["teks"] and "9" not in d["teks"]
-    assert "24 − 8" in d["teks"]       # angka yang ada di soal tetap tampil
-    assert "24 − 8" in tangkap["prompt"]
+    assert "16" not in d["teks"] and "9" not in d["teks"] and "24 − 8" in d["teks"]
+    assert "24 − 8" in tangkap["pesan"][0]["content"]
+
+
+def test_jelaskan_ekspresi_rusak(client, monkeypatch):
+    _tiruan_tanya(monkeypatch)
+    assert client.post("/api/ai/jelaskan", json={"ekspresi": "3 +"}).status_code == 400
 
 
 def test_sensor_bilangan_ribuan():
     teks = ai.sensor_jawaban("Totalnya 130.000 atau 130000, bukan 1.300.", {130000, 300})
-    assert "130.000" not in teks and "130000" not in teks
-    assert "1.300" in teks             # 300 di dalam 1.300 tidak ikut disensor
-
-
-def test_galat_gemini_diteruskan(client, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-palsu")
-
-    def gagal(_):
-        raise RuntimeError("Kuota gratis Gemini hari ini sudah habis.")
-
-    monkeypatch.setattr(ai, "panggil_gemini", gagal)
-    r = client.post("/api/ai/jelaskan", json={"ekspresi": "12 + 6 × 3"})
-    assert r.status_code == 502 and "Kuota" in r.get_json()["pesan"]
-
-
-# ---------------------------------------------------------------- Pembimbing AI (chat)
-
-def _tiruan(monkeypatch, balasan):
-    """Ganti panggilan Google dengan tiruan; kembalikan dict berisi permintaan yang dikirim."""
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-palsu")
-    tangkap = {}
-
-    def palsu(isi):
-        tangkap["isi"] = isi
-        return balasan
-
-    monkeypatch.setattr(ai, "_kirim", palsu)
-    return tangkap
-
-
-def _instruksi(tangkap):
-    return tangkap["isi"]["systemInstruction"]["parts"][0]["text"]
-
-
-def test_chat_nonaktif_tanpa_key(client):
-    r = client.post("/api/ai/chat", json={"pesan": [{"peran": "siswa", "teks": "halo"}]})
-    assert r.status_code == 503 and r.get_json()["ok"] is False
-
-
-def test_chat_konteks_langkah_jawaban_disensor(client, monkeypatch):
-    tangkap = _tiruan(monkeypatch, "**Coba** lihat 6 × 3 dulu.\n* Hasilnya 18\n* Jadi totalnya 30.")
-    r = client.post("/api/ai/chat", json={
-        "pesan": [{"peran": "siswa", "teks": "aku bingung"}],
-        "konteks": {"jenis": "langkah", "ekspresi": "12 + 6 × 3"},
-    })
-    teks = r.get_json()["data"]["teks"]
-    assert "18" not in teks and "30" not in teks       # jawaban tidak bocor
-    assert "6 × 3" in teks and "**" not in teks         # angka soal tetap tampil, markdown dibuang
-    assert "• " in teks
-    ins = _instruksi(tangkap)
-    assert "Kak Runtut" in ins and "Pembimbing AI" in ins
-    assert "langkah yang benar berikutnya: 6 × 3" in ins  # fakta dari engine Python
-    assert tangkap["isi"]["contents"] == [{"role": "user", "parts": [{"text": "aku bingung"}]}]
-
-
-def test_chat_soal_di_pesan_siswa(client, monkeypatch):
-    tangkap = _tiruan(monkeypatch, "36 ÷ 6 dulu, lalu × 2 jadi 12, hasil akhirnya 9 bukan 3.")
-    r = client.post("/api/ai/chat", json={"pesan": [
-        {"peran": "siswa", "teks": "kenapa 36 : 6 x 2 - 3 hasilnya bukan 3?"}]})
-    teks = r.get_json()["data"]["teks"]
-    assert "langkah yang benar berikutnya: 36 ÷ 6" in _instruksi(tangkap)  # × tidak didahulukan
-    assert "12" not in teks and "9" not in teks
-    assert "bukan 3" in teks  # angka yang ditulis siswa sendiri tidak disensor
-
-
-def test_chat_konteks_misi(client, monkeypatch):
-    tangkap = _tiruan(monkeypatch, "Botol terjual 112, untungnya 96.000. Ingat ada 24 botol per kardus.")
-    r = client.post("/api/ai/chat", json={
-        "pesan": [{"peran": "siswa", "teks": "bingung bikin kalimat matematikanya"}],
-        "konteks": {"jenis": "misi", "misi_id": "misi-2", "tahap": 3, "bagian": 0},
-    })
-    teks = r.get_json()["data"]["teks"]
-    assert "112" not in teks and "96.000" not in teks
-    assert "24 botol" in teks  # angka dari cerita boleh disebut
-    ins = _instruksi(tangkap)
-    assert "Bazar Air Mineral" in ins and "Buat model matematika" in ins
-    assert "(5 × 24 − 8)" not in ins  # kunci model tidak pernah diberikan ke Gemini
-
-
-def test_chat_riwayat_dirapikan(client, monkeypatch):
-    tangkap = _tiruan(monkeypatch, "Oke!")
-    pesan = [{"peran": "pembimbing", "teks": "Halo!"}]  # sapaan awal dibuang
-    pesan += [{"peran": "siswa", "teks": f"tanya {i}"} for i in range(14)]
-    pesan += [{"peran": "bukan", "teks": "x"}, {"peran": "siswa", "teks": "  "}]
-    client.post("/api/ai/chat", json={"pesan": pesan})
-    contents = tangkap["isi"]["contents"]
-    assert len(contents) == 1 and contents[0]["role"] == "user"          # giliran sama digabung
-    assert contents[0]["parts"][0]["text"].count("tanya") <= 10           # riwayat dibatasi
-
-
-def test_chat_validasi(client, monkeypatch):
-    _tiruan(monkeypatch, "Oke!")
-    kirim = lambda pesan: client.post("/api/ai/chat", json={"pesan": pesan}).status_code
-    assert kirim([]) == 400
-    assert kirim("bukan daftar") == 400
-    assert kirim([{"peran": "siswa", "teks": "a"}, {"peran": "pembimbing", "teks": "b"}]) == 400
+    assert "130.000" not in teks and "130000" not in teks and "1.300" in teks
 
 
 def test_ekspresi_dalam_pesan():
     ketemu = [ai.ke_teks(t) for t in ai.ekspresi_dalam("bingung (24 - 8) : 4 + 5 sama 6x3 ya")]
     assert ketemu == ["(24 − 8) ÷ 4 + 5", "6 × 3"]
-    assert ai.ekspresi_dalam("aku kelas 8, tanggal 6/11/2026") == []   # bukan soal
-    assert ai.ekspresi_dalam("(kenapa 6 × 3)") != []                    # kurung tak berpasangan
+    assert ai.ekspresi_dalam("aku kelas 8, tanggal 6/11/2026") == []
+    assert ai.ekspresi_dalam("(kenapa 6 × 3)") != []
 
 
-def test_ekspresi_rusak(client, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-palsu")
-    assert client.post("/api/ai/jelaskan", json={"ekspresi": "3 +"}).status_code == 400
+def test_contoh_mirip_berbeda_dan_benar():
+    teks = ai.contoh_mirip_langkah(ai.tokenisasi("12 + 6 × 3"))
+    soal = teks.split(" → ")[0]
+    assert soal != "12 + 6 × 3" and "langkah 1:" in teks and "langkah 2:" in teks

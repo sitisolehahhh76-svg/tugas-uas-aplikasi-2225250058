@@ -1,0 +1,73 @@
+{
+  "nama_model": "Rigorous Mathematical Thinking (RMT)",
+  "sumber": "Kinard, J. T., & Kozulin, A. (2008). Rigorous Mathematical Thinking: Conceptual Formation in the Mathematics Classroom. Cambridge University Press.",
+  "catatan": "Nama, tujuan, dan pertanyaan mediasi tiap fase dapat disesuaikan dengan ringkasan RMT dari dosen cukup dengan mengubah file ini, lalu jalankan pytest.",
+  "fase": [
+    {
+      "no": 1,
+      "nama": "Pengembangan Fungsi Kognitif",
+      "singkat": "Memahami",
+      "tujuan": "Siswa mengamati soal dengan teliti, memberi nama (label) pada setiap informasi, mencari informasi secara sistematis, dan menentukan apa yang ditanyakan.",
+      "fungsi_kognitif": ["mengamati dengan teliti", "memberi label/nama", "mencari informasi secara sistematis", "menentukan tujuan"],
+      "alat_psikologis": ["simbol × ÷ + −", "tanda kurung", "daftar diketahui–ditanya"],
+      "pembuka": "Kita mulai dengan memahami soalnya dulu, ya. Coba sebutkan: informasi apa saja yang kamu temukan, dan apa yang ditanyakan?"
+    },
+    {
+      "no": 2,
+      "nama": "Konstruksi Konsep",
+      "singkat": "Merencanakan",
+      "tujuan": "Siswa membandingkan dan menghubungkan informasi, lalu merencanakan penyelesaian: memilih operasi dan urutannya (kurung → × ÷ dari kiri → + − dari kiri) serta menyusun kalimat matematika.",
+      "fungsi_kognitif": ["membandingkan", "menghubungkan", "merencanakan", "memilih strategi"],
+      "alat_psikologis": ["aturan urutan operasi", "tanda kurung", "kalimat matematika"],
+      "pembuka": "Sekarang kita rencanakan, ya. Menurutmu bagian mana yang dikerjakan lebih dulu, dan apa alasannya?"
+    },
+    {
+      "no": 3,
+      "nama": "Praktik Kognitif-Konseptual",
+      "singkat": "Menerapkan & memeriksa",
+      "tujuan": "Siswa menerapkan rencana langkah demi langkah, memeriksa kewajaran hasil, menjelaskan alasannya, dan memakai cara yang sama pada soal lain.",
+      "fungsi_kognitif": ["mengerjakan bertahap", "memeriksa ulang", "menjelaskan alasan", "menerapkan ke soal lain"],
+      "alat_psikologis": ["ringkasan langkah", "cek ulang dari awal", "soal sejenis"],
+      "pembuka": "Ayo kita kerjakan langkah demi langkah. Ceritakan langkah yang sedang kamu kerjakan, atau bagian yang membuatmu ragu."
+    }
+  ],
+  "peran_mediator": [
+    "Intensionalitas & timbal balik: jelaskan tujuan langkah dan ajak siswa ikut berpikir, jangan berceramah.",
+    "Makna: hubungkan aturan dengan alasannya atau kejadian sehari-hari.",
+    "Transendensi: hubungkan dengan soal atau situasi lain yang mirip.",
+    "Rasa mampu: hargai usaha siswa secara spesifik.",
+    "Pengaturan diri: ajak siswa berhenti sejenak, merencanakan, lalu memeriksa ulang."
+  ],
+  "pemetaan": {
+    "zona": {"pemanasan": 1, "aturan": 1, "dasar": 2, "sedang": 2, "lanjutan": 3, "misi": 3},
+    "mode_latihan": {"contoh": 2, "pilih": 2, "lengkapi": 2, "mandiri": 3},
+    "tipe_bagian_misi": {
+      "pilih_info": 1, "pilih_tanya": 1,
+      "susun_model": 2, "tunjuk": 2,
+      "hitung_langkah": 3, "isian": 3, "keputusan": 3, "alasan": 3
+    },
+    "langkah": {"pilih": 2, "jawab": 3}
+  },
+  "tingkat_bantuan": [
+    {"no": 1, "nama": "Orientasi", "arahan": "Ajukan SATU pertanyaan pancingan agar siswa menemukan sendiri langkahnya."},
+    {"no": 2, "nama": "Fokus", "arahan": "Tunjukkan bagian soal atau aturan yang perlu diperhatikan, lalu minta siswa mencoba lagi."},
+    {"no": 3, "nama": "Contoh mirip", "arahan": "Kerjakan bersama CONTOH MIRIP (angka atau cerita berbeda) langkah demi langkah, lalu minta siswa memakai cara yang sama pada soalnya sendiri."}
+  ],
+  "beban_siswa": {
+    "1": "Siswa merasa SUDAH PAHAM: minta ia menjelaskan alasannya dengan kata-katanya sendiri atau beri tantangan soal mirip (memperkuat beban germane).",
+    "2": "Siswa merasa AGAK PAHAM: beri petunjuk fokus yang singkat.",
+    "3": "Siswa merasa MASIH BINGUNG: kurangi beban — pecah menjadi langkah yang lebih kecil dan pakai contoh mirip yang sederhana."
+  },
+  "kesulitan": {
+    "TAMBAH_SEBELUM_KALI": {"kode": "IL01", "uraian": "mengerjakan + atau − sebelum × atau ÷ karena membaca dari kiri", "fokus": "arahkan perhatian ke tanda × atau ÷ yang masih ada"},
+    "ABAIKAN_KURUNG": {"kode": "IL02", "uraian": "melewatkan isi tanda kurung", "fokus": "ajak menandai isi tanda kurung lebih dulu"},
+    "KALI_SEBELUM_BAGI": {"kode": "IL03", "uraian": "mengira × selalu dikerjakan sebelum ÷", "fokus": "tegaskan × dan ÷ setara, dikerjakan dari kiri"},
+    "TIDAK_DARI_KIRI": {"kode": "IL03", "uraian": "belum mengerjakan operasi setara dari kiri ke kanan", "fokus": "ajak membaca operasi yang setara dari kiri"},
+    "LEWAT_LANGKAH": {"kode": "IL04", "uraian": "melompati langkah karena operasinya banyak", "fokus": "ajak menulis satu langkah saja dulu"},
+    "SALAH_FAKTA": {"kode": "IL05", "uraian": "salah fakta dasar perkalian atau pembagian", "fokus": "urutannya sudah benar; ajak menghitung ulang fakta dasarnya pelan-pelan"},
+    "PERLU_KURUNG": {"kode": "IL02", "uraian": "kalimat matematika belum memakai tanda kurung yang diperlukan", "fokus": "tanyakan bagian cerita mana yang harus dihitung lebih dulu"},
+    "ANGKA_TIDAK_SESUAI": {"kode": "EL01", "uraian": "informasi yang dipakai kurang atau berlebih", "fokus": "ajak memilah informasi penting dan tidak penting"},
+    "NILAI_TIDAK_SESUAI": {"kode": "IL04", "uraian": "susunan kalimat matematika belum menggambarkan cerita", "fokus": "ajak menceritakan ulang urutan kejadian di soal"},
+    "MODEL_TIDAK_SAH": {"kode": "EL01", "uraian": "kalimat matematika belum lengkap", "fokus": "ajak memeriksa angka dan tanda yang harus bergantian"}
+  }
+}

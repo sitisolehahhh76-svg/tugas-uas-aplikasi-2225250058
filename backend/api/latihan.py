@@ -5,7 +5,7 @@ import random
 
 from flask import Blueprint
 
-from .. import bank
+from .. import bank, pedagogi
 from ..engine import cek_langkah, ke_teks, langkah_langkah, petunjuk, tokenisasi
 from ..engine.generator import fakta_kali_bagi, soal_sejenis
 from . import body, gagal, ok
@@ -20,6 +20,12 @@ def aturan():
         kartu.append({**a, "token": bank.token_json(a["contoh"]),
                       "langkah": [l.ke_json() for l in langkah_langkah(a["contoh"])]})
     return ok(kartu)
+
+
+@bp.get("/rmt")
+def model_rmt():
+    """Model RMT (nama fase & pemetaan aktivitas → fase) untuk label di layar."""
+    return ok(pedagogi.publik())
 
 
 @bp.get("/latihan")
